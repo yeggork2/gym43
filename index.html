@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0d"><title>Новогодняя премия · Гимназия № 43</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#100e0d;color:#fff4e3;font:16px/1.5 Inter,Arial,sans-serif}header,main,footer{max-width:1280px;margin:auto;padding:0 6%}header{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #48362e}a{color:inherit;text-decoration:none}.brand{font-weight:900;letter-spacing:-.05em}.brand b{color:#ff753b;font-size:1.55rem;vertical-align:middle}nav{display:flex;gap:26px;font-size:.95rem}nav a:hover{color:#ff925e}.hero{position:relative;isolation:isolate;overflow:hidden;padding:66px 0 58px;border-bottom:1px solid #48362e}.hero canvas{position:absolute;right:0;top:0;width:54%;height:100%;z-index:-1;background:radial-gradient(ellipse,#4c220f,transparent 68%)}.kicker{color:#ff9353;letter-spacing:.14em;text-transform:uppercase;font-size:.875rem;font-weight:700}h1,h2,.name{font-family:Georgia,'Times New Roman',serif;font-weight:400}h1{font-size:clamp(4rem,8vw,7.7rem);line-height:.84;letter-spacing:-.075em;margin:28px 0}h1 i{color:#ff9752;font-weight:400}.hero p{max-width:42ch;color:#ddcdbf}.button,button{display:inline-block;background:#ff985c;color:#21120c;border:0;border-radius:4px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer}.hero .button{margin-top:8px}h2{font-size:clamp(2.2rem,4vw,4rem);line-height:1;margin:0;letter-spacing:-.05em}.section{padding:42px 0}.sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}.muted,small{color:#c6b5a7}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{width:100%;padding:20px;text-align:left;background:linear-gradient(150deg,#35241c,#191513 80%);border:1px solid #55392a;color:inherit;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:#ff985c}.art{width:100%;height:124px;display:block}.name{display:block;font-size:1.6rem;line-height:1.1;margin:10px 0}.card small{font-weight:400}.rules{padding:32px 0 48px;border-top:1px solid #48362e}.rules summary{cursor:pointer;font-size:1.25rem}.rules p{max-width:64ch}.panel{background:#211915;color:inherit;border:1px solid #76503a;border-radius:9px;padding:26px;width:min(440px,93vw)}dialog::backdrop{background:#070605dc}.close{float:right;background:transparent;color:inherit;padding:0 5px;font-size:1.5rem}.panel h2{font-size:2rem;margin:14px 0}.choices label{display:block;padding:11px;margin:6px 0;border:1px solid #594437;border-radius:4px;cursor:pointer}.choices input{accent-color:#ff985c}.code{width:100%;padding:12px;background:#120f0e;color:#fff;border:1px solid #74543f;font:inherit;margin:5px 0 14px}.panel p{margin:10px 0}.msg{color:#ffbb83}footer{padding-bottom:26px;color:#b29c8f;font-size:.9rem}:focus-visible{outline:2px solid #ffc695;outline-offset:3px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){header{height:58px}nav{gap:12px;font-size:.875rem}.hero{padding:32px 0}.hero canvas{width:55%;height:175px;right:-7%;top:12px}.hero h1{font-size:clamp(3.35rem,12vw,4.6rem)}.hero p{max-width:32ch}.grid{gap:8px}.card{padding:12px}.art{height:95px}.name{font-size:1.3rem}.sectionhead{display:block}.section{padding:30px 0}}
+
+.hero{background:radial-gradient(ellipse at 82% 45%,#29444955,transparent 58%)}.hero canvas{background:none}.card{background:linear-gradient(145deg,#30251d,#151716)}.card:nth-child(2n){background:linear-gradient(145deg,#213332,#151716)}.sectionhead p{margin:8px 0 0}.choices label:has(input:checked){border-color:#ffb574;background:#392a20}
+@media(max-width:600px){.hero canvas{height:128px;width:32%;right:0;top:66px}.hero h1{font-size:clamp(2.75rem,10vw,4rem)}}
+</style>
+<header><a class="brand" href="#"><b>✦</b> Гимназия № 43</a><nav><a href="#awards">Номинации</a><a href="#rules">Правила</a></nav></header>
+<main><section class="hero"><canvas id="star" aria-hidden="true"></canvas><div class="kicker"><time datetime="2026-12-26">26 декабря 2026</time> · Омск</div><h1>Новогодняя<br><i>премия</i></h1><p>Встречаемся в гимназии № 43. Выбирай, кому вручить награды на новогодней дискотеке.</p><a class="button" href="#awards">К голосованию</a></section>
+<section class="section" id="awards"><div class="sectionhead"><div><h2>Номинации</h2><p class="muted">Тестовая версия · Все участники вымышлены</p></div><span class="muted" id="progress"></span></div><div class="grid" id="grid"></div></section>
+<details class="rules" id="rules"><summary>Как проходит голосование?</summary><p>Выбери участника. В каждой номинации принимается один голос с внешнего IP. У нескольких телефонов в одной сети может быть общий адрес. В базе голосов сохраняется отдельная защищённая метка для каждой номинации. Итоги объявит ведущий дискотеки.</p></details></main><footer>Новогодняя премия · Гимназия № 43</footer>
+<dialog aria-labelledby="title" class="panel" id="panel"><button class="close" aria-label="Закрыть">×</button><div class="kicker">Твой бюллетень</div><h2 id="title"></h2><p id="desc"></p><form id="form"><div class="choices" id="choices"></div><p>Один голос с IP в каждой номинации. После отправки изменить выбор нельзя.</p><button id="submit">Сохранить голос</button><p class="msg" role="status" id="msg"></p></form></dialog>
+<script>
+const $=s=>document.querySelector(s);let data=[],ballot={},active=0;
+function gem(canvas,points,tilt=0,stretch=1){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;const c=canvas.getContext('2d');c.scale(d,d);c.translate(w/2,h/2);c.rotate(tilt);const r=Math.min(w*.44,h*.47);c.scale(r*stretch,r);const cols=['#ffae4f','#e55f20','#7d240e','#ffd591','#ae3514','#f88831'];const poly=(a,b,k)=>{c.beginPath();c.moveTo(...a[0]);a.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fillStyle=b;c.fill();c.strokeStyle=k||b;c.lineWidth=.004;c.stroke()};let vs=Array.from({length:points*2},(_,i)=>{let a=i*Math.PI/points-Math.PI/2,r=i%2?.46:1;return [Math.cos(a)*r,Math.sin(a)*r]});vs.forEach((v,i)=>{let n=vs[(i+1)%vs.length],p=v.map(x=>x*.74),q=n.map(x=>x*.74);poly([v,n,q,p],cols[(i+3)%6]);poly([p,q,[-.11,-.13]],cols[i%6]);});}
+function ornament(){
+ const el=$('#star'),w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio,2);
+ el.width=w*d;el.height=h*d;const c=el.getContext('2d');c.scale(d,d);
+ const cx=w*.54,cy=h*.55,r=Math.min(w*.36,h*.34);
+ c.strokeStyle='#c2a678';c.beginPath();c.moveTo(cx,0);c.lineTo(cx,cy-r);c.stroke();
+ c.fillStyle='#be995e';c.fillRect(cx-r*.13,cy-r-r*.09,r*.26,r*.14);
+ const point=(a,b)=>[cx+r*Math.cos(a)*Math.sin(b),cy+r*Math.sin(a)];
+ for(let row=0;row<18;row++)for(let col=0;col<24;col++){
+  const a=(row/18-.5)*Math.PI,b=(col/24-.5)*Math.PI;
+  const light=Math.max(0,Math.cos(a+.48)*Math.cos(b+.58));
+  const tone=13+light**5*62+((row*13+col*23)%11);
+  c.fillStyle='hsl('+ (35+Math.round(light*8))+' 72% '+tone+'%)';
+  c.strokeStyle='#382a19';c.lineWidth=.55;c.beginPath();
+  const corners=[point(a,b),point(a,b+Math.PI/24),point(a+Math.PI/18,b+Math.PI/24),point(a+Math.PI/18,b)];
+  corners.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.stroke();
+ }
+ for(const [x,y,size] of [[.18,.27,9],[.85,.18,6],[.86,.75,12],[.2,.78,5],[.45,.42,10]]){
+ c.fillStyle='#ffecbb';c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,k=i%2?size*.22:size;c.lineTo(w*x+k*Math.cos(a),h*y+k*Math.sin(a))}c.closePath();c.fill()}
+}
+function paint(){ornament();document.querySelectorAll('.art').forEach((el,i)=>gem(el,[4,5,8,6][i%4],i*.15))}
+function cards(){const grid=$('#grid');grid.replaceChildren();data.forEach((item,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML='<canvas aria-hidden="true" class="art"></canvas><span class="name"></span><small></small>';b.querySelector('span').textContent=item[0];b.querySelector('small').textContent=i in ballot?(demo?'Выбрано в демо':'Голос с этого IP учтён'):'Выбрать участника';b.onclick=()=>openCategory(i);grid.append(b)});$('#progress').textContent='В этой сессии '+Object.keys(ballot).length+' из '+data.length;paint()}
+function openCategory(i){active=i;$('#title').textContent=data[i][0];$('#desc').textContent=data[i][1];$('#choices').replaceChildren();data[i][2].forEach((name,j)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='candidate';r.value=j;r.required=true;r.disabled=i in ballot;r.checked=ballot[i]?.candidate===j;l.append(r,' '+name);$('#choices').append(l)});$('#submit').disabled=i in ballot;
+$('#msg').textContent=i in ballot?(demo?'В этой номинации уже сделан пробный выбор.':'С этого IP уже голосовали.'):'';
+$('#panel').showModal()}
+const api = "https://gym43-voting.animated-wormhole.workers.dev";
+let pending = false;
+$('#panel').addEventListener('cancel', event => {
+  if (pending) event.preventDefault();
+});
+$('.close').onclick = () => $('#panel').close();
+$('a[href="#rules"]').onclick = () => $('#rules').open = true;
+window.addEventListener('resize', paint);
+
+$('#form').onsubmit = async event => {
+  event.preventDefault();
+  if (pending || active in ballot) return;
+  const candidate = Number(new FormData(event.target).get('candidate'));
+  if (demo) {
+    ballot[active] = {candidate};
+    try { localStorage.setItem('g43preview', JSON.stringify(ballot)); } catch {}
+    cards();
+    $('#submit').disabled = true;
+    $('#msg').textContent = 'Пробный выбор сделан. В общий подсчёт он не входит.';
+    return;
+  }
+  pending = true;
+  $('#submit').disabled = true;
+  $('.close').disabled = true;
+  $('#msg').textContent = 'Отправляем голос…';
+  try {
+    const response = await fetch(api + '/api/vote', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({category: active, candidate}),
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (result.saved || response.status === 409) {
+      ballot[active] = true;
+      document.querySelectorAll('#choices input').forEach(input => input.disabled = true);
+      cards();
+    }
+    $('#msg').textContent = result.saved ? 'Голос принят!' : result.error || 'Ошибка отправки.';
+  } catch {
+    $('#msg').textContent = 'Нет ответа от сервера. Попробуй ещё раз.';
+  } finally {
+    pending = false;
+    $('.close').disabled = false;
+    $('#submit').disabled = active in ballot;
+  }
+};
+
+let demo = false;
+async function loadCategories() {
+  data = [["Пара года", "Двое, которых весь год называли вместе.", ["Саша и Женя", "Аня и Миша", "Вика и Даня"]], ["Ученик года", "Кто вдохновлял весь класс своим примером?", ["Даша К.", "Матвей С.", "Арина М."]], ["Звезда танцпола", "Кто первым выходит танцевать?", ["Полина Т.", "Артём Л.", "Ваня Р."]], ["Голос школы", "Чьё выступление ты запомнил?", ["Соня В.", "Алиса Д.", "Глеб Н."]], ["Мем года", "Какую фразу до сих пор вспоминает весь класс?", ["«А это на оценку?»", "«Скинь домашку до звонка»", "«Я просто закрыл глаза»"]], ["Душа компании", "Кто умеет втянуть в разговор даже самого тихого?", ["Лера Б.", "Костя Е.", "Яна Г."]], ["Диджей перемены", "Чей плейлист хочется включить на дискотеке?", ["DJ Мандарин", "DJ Последняя парта", "DJ Снежок"]], ["Команда года", "Кому ты отдашь кубок за командную работу?", ["Сборная «Оливье»", "Команда «Без пяти двенадцать»", "Экипаж «Снежный бит»"]]];
+  cards();
+  $('#progress').textContent = 'Проверяем связь с сервером…';
+  $('#grid').inert = true;
+  ornament();
+  try {
+    const response = await fetch(api + '/api/categories', {signal: AbortSignal.timeout(5000)});
+    if (!response.ok) throw Error();
+    const remote = await response.json();
+    if (!Array.isArray(remote)) throw Error();
+    data = remote;
+    cards();
+    $('#progress').textContent = 'В этой сессии 0 из ' + data.length;
+  } catch {
+    demo = true;
+    try { ballot = JSON.parse(localStorage.getItem('g43preview')) || {}; } catch {}
+    $('.sectionhead p').textContent = 'Демо без связи с сервером. Выбор сохраняется только в браузере.';
+    $('#rules p').textContent = 'В демо можно выбрать одного участника в каждой номинации. Голоса не входят в общий подсчёт.';
+    $('#form p').textContent = 'Пробный выбор только на этом устройстве.';
+    cards();
+  } finally {
+    $('#grid').inert = false;
+  }
+}
+loadCategories();
+</script></html>

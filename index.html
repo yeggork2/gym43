@@ -29,6 +29,7 @@ if(new URLSearchParams(location.search).get('mini')==='6'){
 <meta name="application-version" content="awards-2026-v4">
 <meta name="description" content="Новогодняя премия гимназии № 43. Выбирай своих фаворитов в 8 номинациях. Встречаемся 25 декабря 2026 года.">
 <title>Твои герои · Новогодняя премия гимназии № 43</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%201200%22%3E%3Crect%20width%3D%221200%22%20height%3D%221200%22%20fill%3D%22%23141310%22%20rx%3D%22260%22%2F%3E%3Cg%20transform%3D%22translate(88%20100)%22%20color%3D%22%23f0ce88%22%3E%3Cg%20fill%3D%22currentColor%22%20fill-rule%3D%22evenodd%22%3E%0A%3Cpath%20d%3D%22M259%200C250%20119%20229%20133%20119%20140C231%20150%20264%20155%20223%20335C276%20154%20281%20152%20404%20140C282%20132%20269%20119%20259%200Z%22%2F%3E%0A%3Cpath%20d%3D%22M367%20210H521C468%20274%20462%20310%20462%20389L460%20610H470C501%20610%20524%20596%20541%20564H548L524%20699H460C458%20788%20482%20835%20555%20862V870H164V862C242%20840%20294%20789%20297%20699H0L367%20210ZM301%20610L304%20341L130%20610Z%22%2F%3E%0A%3Cpath%20d%3D%22M650%20500C719%20500%20760%20484%20789%20439C848%20348%20820%20218%20736%20218C691%20218%20667%20241%20667%20272C667%20315%20713%20322%20713%20367C713%20412%20673%20442%20622%20442C561%20442%20522%20404%20522%20353C522%20264%20624%20202%20751%20202C896%20202%20987%20264%20987%20354C987%20434%20913%20485%20792%20500C937%20510%201016%20579%201016%20674C1016%20795%20911%20881%20730%20881C600%20881%20527%20831%20527%20747C527%20676%20578%20623%20639%20623C697%20623%20733%20655%20733%20698C733%20759%20654%20765%20654%20812C654%20844%20677%20862%20719%20862C800%20862%20832%20757%20832%20678C832%20554%20771%20515%20650%20515Z%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 :root{--bg:#141310;--panel:#1d1b17;--ink:#f4efe5;--muted:#aaa59a;--line:#ffffff1a;--accent:#f3a166;--cream:#f1e8d8;--green:#a9c5a5;--serif:Georgia,'Times New Roman',serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
@@ -359,6 +360,9 @@ body.tg-mini .ticket-form-wrap{min-width:0}
 body.tg-mini .code-form .btn{width:auto}
 body.tg-mini .access.is-connected .ticket-hint{display:none}
 body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
+.brand .brand-mark{background:none;border:none;width:57px;height:50px;color:#f2d293;flex:none}
+.brand-mark svg{display:block;width:100%;height:auto}
+@media(max-width:760px){.brand .brand-mark{width:44px;height:40px}}
 </style>
 </head>
 <body>
@@ -378,7 +382,11 @@ body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
 </defs></svg>
 <div class="shell">
 <header class="site-header">
-<a class="brand" href="#" aria-label="Гимназия № 43. На главную"><span class="brand-mark">43</span><span class="brand-text">ГИМНАЗИЯ № 43<small>НОВОГОДНЯЯ ПРЕМИЯ</small></span></a>
+<a class="brand" href="#" aria-label="Гимназия № 43. На главную"><span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -12 1048 906" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd">
+<path d="M259 0C250 119 229 133 119 140C231 150 264 155 223 335C276 154 281 152 404 140C282 132 269 119 259 0Z"/>
+<path d="M367 210H521C468 274 462 310 462 389L460 610H470C501 610 524 596 541 564H548L524 699H460C458 788 482 835 555 862V870H164V862C242 840 294 789 297 699H0L367 210ZM301 610L304 341L130 610Z"/>
+<path d="M650 500C719 500 760 484 789 439C848 348 820 218 736 218C691 218 667 241 667 272C667 315 713 322 713 367C713 412 673 442 622 442C561 442 522 404 522 353C522 264 624 202 751 202C896 202 987 264 987 354C987 434 913 485 792 500C937 510 1016 579 1016 674C1016 795 911 881 730 881C600 881 527 831 527 747C527 676 578 623 639 623C697 623 733 655 733 698C733 759 654 765 654 812C654 844 677 862 719 862C800 862 832 757 832 678C832 554 771 515 650 515Z"/>
+</g></svg></span><span class="brand-text">ГИМНАЗИЯ № 43<small>НОВОГОДНЯЯ ПРЕМИЯ</small></span></a>
 <nav class="site-nav" aria-label="Навигация"><a href="#awards">Номинации</a><a href="#rules">Как голосовать</a></nav>
 <div class="header-date"><span class="status-dot"></span>ОМСК · 2026</div>
 </header>

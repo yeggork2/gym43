@@ -74,10 +74,10 @@ const CATEGORIES = [
     ]
   ]
 ];
-const ADMIN_HTML = "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Гимназия 43 · Управление</title><style>body{background:#151312;color:#fff4e3;font:16px/1.5 system-ui;max-width:760px;margin:36px auto;padding:0 18px}button,input,textarea{font:inherit;padding:12px;border:1px solid #76503a;border-radius:6px;margin:4px}button{background:#ff985c;color:#21120c;font-weight:700;cursor:pointer}input,textarea{background:#211915;color:white}#token{width:min(90%,420px)}textarea{width:95%;min-height:180px}pre{white-space:pre-wrap;overflow-wrap:anywhere}h1{font-size:28px}</style><h1>Гимназия 43 · Управление голосованием</h1><p>Введите секрет ADMIN_TOKEN из настроек Worker. Он не сохраняется в браузере.</p><input id=\"token\" type=\"password\" placeholder=\"Секрет организатора\" autocomplete=\"off\"><div><button id=\"init\">Настроить базу</button><button id=\"open\">Открыть</button><button id=\"close\">Закрыть</button><button id=\"results\">Результаты</button></div><h2>Telegram-бот</h2><p>После настройки секретов TELEGRAM_TOKEN и TELEGRAM_KEY нажми «Подключить бота». Полученную общую ссылку отправь только в школьные чаты.</p><button id=\"telegram\">Подключить бота / получить ссылку</button><button id=\"reset\" style=\"background:#ae442b;color:white\">Сбросить тестовые данные</button><p>Сброс удаляет ВСЕ коды и голоса. Только до начала настоящего голосования. Сначала закрой голосование.</p><h2>Коды</h2><input id=\"n\" type=\"number\" min=\"1\" max=\"220\" value=\"2\"><button id=\"generate\">Создать коды</button><p>Сохраните выданные коды сразу. Они не показываются повторно. Раздавайте их случайно, без списка имён.</p><textarea id=\"codes\" readonly placeholder=\"Здесь появятся коды\"></textarea><button id=\"save\">Скачать TXT</button><pre id=\"out\" role=\"status\"></pre><script>\nconst $=s=>document.getElementById(s);\nlet busy=false;\nasync function call(action,body={}){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);$('out').textContent='Запрос…';try{const r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('token').value},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');if(d.codes){$('codes').value=d.codes.join('\\n');$('out').textContent='Создано кодов: '+d.codes.length;}else if(d.categories){$('out').textContent='Голосование: '+(d.open?'открыто':'закрыто')+'\\nВыдано кодов: '+d.issued+'\\nПроголосовало хотя бы раз: '+d.participants+'\\n\\n'+d.categories.map(c=>c.name+'\\n'+c.candidates.map(x=>x.name+': '+x.votes).join('\\n')).join('\\n\\n');}else{$('out').textContent=d.message||'Готово';}}catch(e){$('out').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}\n$('telegram').onclick=()=>call('telegram');$('reset').onclick=()=>{if(prompt('Будут безвозвратно удалены ВСЕ коды и голоса, включая настоящие. Если это только тест, введи RESET:')==='RESET')call('reset',{confirm:'RESET'});};$('init').onclick=()=>call('init');$('open').onclick=()=>call('state',{open:true});$('close').onclick=()=>call('state',{open:false});$('results').onclick=()=>call('results');$('generate').onclick=()=>{if($('codes').value&&!confirm('Предыдущие коды сохранены?'))return;call('codes',{count:Number($('n').value)});};$('save').onclick=()=>{if(!$('codes').value)return;const u=URL.createObjectURL(new Blob([$('codes').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='gym43-private-codes.txt';a.click();URL.revokeObjectURL(u);};</script></html>";
+const ADMIN_HTML = "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Гимназия 43 · Управление</title><style>body{background:#151312;color:#fff4e3;font:16px/1.5 system-ui;max-width:760px;margin:36px auto;padding:0 18px}button,input,textarea{font:inherit;padding:12px;border:1px solid #76503a;border-radius:6px;margin:4px}button{background:#ff985c;color:#21120c;font-weight:700;cursor:pointer}input,textarea{background:#211915;color:white}#token{width:min(90%,420px)}textarea{width:95%;min-height:180px}pre{white-space:pre-wrap;overflow-wrap:anywhere}h1{font-size:28px}</style><h1>Гимназия 43 · Управление голосованием</h1><p>Введите секрет ADMIN_TOKEN из настроек Worker. Он не сохраняется в браузере.</p><input id=\"token\" type=\"password\" placeholder=\"Секрет организатора\" autocomplete=\"off\"><div><button id=\"init\">Настроить базу</button><button id=\"open\">Открыть</button><button id=\"close\">Закрыть</button><button id=\"results\">Результаты</button></div><h2>Telegram-бот</h2><p>После настройки секретов TELEGRAM_TOKEN и TELEGRAM_KEY нажми «Подключить бота». Полученную общую ссылку отправь только в школьные чаты.</p><button id=\"telegram\">Подключить бота / получить ссылку</button><button id=\"reset\" style=\"background:#ae442b;color:white\">Сбросить тестовые данные</button><p>Сброс удаляет ВСЕ коды и голоса. Только до начала настоящего голосования. Сначала закрой голосование.</p><h2>Управление из Telegram</h2><p>Создай личную ссылку и открой её в своём Telegram. Она действует 5 минут и даёт доступ к статистике, результатам, открытию и закрытию голосования. Не передавай её другим.</p><button id=\"tg-admin\">Подключить мою Telegram-панель</button><button id=\"tg-unlink\">Отключить Telegram-панель</button><button id=\"tg-profile\">Обновить меню бота</button><p><a id=\"telegramAdminLink\" hidden target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#ffcb98\">Открыть личную ссылку в Telegram</a></p><h2>Коды</h2><input id=\"n\" type=\"number\" min=\"1\" max=\"220\" value=\"2\"><button id=\"generate\">Создать коды</button><p>Сохраните выданные коды сразу. Они не показываются повторно. Раздавайте их случайно, без списка имён.</p><textarea id=\"codes\" readonly placeholder=\"Здесь появятся коды\"></textarea><button id=\"save\">Скачать TXT</button><pre id=\"out\" role=\"status\"></pre><script>\nconst $=s=>document.getElementById(s);\nlet busy=false;\nasync function call(action,body={}){if(busy)return;busy=true;$('telegramAdminLink').hidden=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);$('out').textContent='Запрос…';try{const r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('token').value},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||'Ошибка');if(d.link){$('telegramAdminLink').href=d.link;$('telegramAdminLink').hidden=false;}if(d.codes){$('codes').value=d.codes.join('\\n');$('out').textContent='Создано кодов: '+d.codes.length;}else if(d.categories){$('out').textContent='Голосование: '+(d.open?'открыто':'закрыто')+'\\nВыдано кодов: '+d.issued+'\\nПроголосовало хотя бы раз: '+d.participants+'\\n\\n'+d.categories.map(c=>c.name+'\\n'+c.candidates.map(x=>x.name+': '+x.votes).join('\\n')).join('\\n\\n');}else{$('out').textContent=d.message||'Готово';}}catch(e){$('out').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}\n$('telegram').onclick=()=>call('telegram');$('tg-admin').onclick=()=>call('telegram-admin');$('tg-unlink').onclick=()=>call('telegram-admin-revoke');$('tg-profile').onclick=()=>call('telegram-profile');$('reset').onclick=()=>{if(prompt('Будут безвозвратно удалены ВСЕ коды и голоса, включая настоящие. Если это только тест, введи RESET:')==='RESET')call('reset',{confirm:'RESET'});};$('init').onclick=()=>call('init');$('open').onclick=()=>call('state',{open:true});$('close').onclick=()=>call('state',{open:false});$('results').onclick=()=>call('results');$('generate').onclick=()=>{if($('codes').value&&!confirm('Предыдущие коды сохранены?'))return;call('codes',{count:Number($('n').value)});};$('save').onclick=()=>{if(!$('codes').value)return;const u=URL.createObjectURL(new Blob([$('codes').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='gym43-private-codes.txt';a.click();URL.revokeObjectURL(u);};</script></html>";
 
 const EDITION = 'dec25-live-v1';
-const VERSION = 'awards-v4';
+const VERSION = 'awards-bot-v5';
 const SITE = 'https://yeggork2.github.io';
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 // Keep legacy test rows intact; live ballots and totals are isolated by edition.
@@ -170,7 +170,7 @@ async function telegramCall(env,method,data={}){
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal
     });
     let result;try{result=await response.json();}catch{throw Error('Telegram API unavailable');}
-    if(!response.ok||!result.ok)throw Object.assign(new Error('Telegram API '+String(result.error_code||response.status)),{telegramStatus:result.error_code||response.status});
+    if(!response.ok||!result.ok)throw Object.assign(new Error('Telegram API '+String(result.error_code||response.status)),{telegramStatus:result.error_code||response.status,retryAfter:Number(result.parameters?.retry_after)||0});
     return result.result;
   }finally{clearTimeout(timer);}
 }
@@ -187,14 +187,15 @@ async function tgIsMember(env,ids,userId){
   if(checks.some(x=>x.status==='rejected'))throw Error('Membership check unavailable');
   return false;
 }
-async function tgSend(env,chatId,text,reply_markup,parse_mode){
+async function tgSend(env,chatId,text,reply_markup,parse_mode='HTML'){
   try{
     // Code messages must allow copying. protect_content blocks copying in Telegram clients.
     await telegramCall(env,'sendMessage',{
       chat_id:chatId,text,link_preview_options:{is_disabled:true},
       ...(reply_markup?{reply_markup}:{}),...(parse_mode?{parse_mode}:{})
     });
-  }catch(e){if(e.telegramStatus===403)return;throw e;}
+    return true;
+  }catch(e){if(e.telegramStatus===403)return false;throw e;}
 }
 async function telegramSetup(env,origin){
   const configError=telegramConfigError(env);if(configError)throw Error(configError);
@@ -212,81 +213,370 @@ async function telegramSetup(env,origin){
   const botLink='https://t.me/'+me.username+'?start='+invite;
   return {message:'Бот подключён: @'+me.username+'\n\nОбщая ссылка для школьных чатов:\n'+botLink+'\n\n'+(groups.length?'Выдача только участникам '+groups.length+' разрешённых чатов.':'Режим закрытой ссылки: любой получивший приглашение может получить один код на Telegram-аккаунт. Не публикуй ссылку открыто.')+'\nЛимит кодов: '+TELEGRAM_LIMIT+'.'};
 }
-async function telegramWebhook(request,env){
+const BOT_VERSION = 'awards-bot-v5';
+const BOT_COMMANDS = [
+  {command:'start',description:'Главное меню и личный билет'},
+  {command:'menu',description:'Открыть меню'},
+  {command:'code',description:'Показать и скопировать код'},
+  {command:'progress',description:'Мой прогресс по номинациям'},
+  {command:'about',description:'О премии и правилах'},
+  {command:'notify',description:'Сообщить об открытии голосования'},
+  {command:'unnotify',description:'Отключить уведомление'}
+];
+const BOT_DESCRIPTION = '🏆 Новогодняя премия гимназии № 43\n25 декабря 2026 · Омск\n\nТвой билет к голосованию: личный код, ссылка на сайт и прогресс по номинациям.\n\nСоздатели и ведущие вечера: Династия 11-х классов.\n\nНажми «Старт». Для первого получения кода открой приглашение из школьного чата.';
+const BOT_SHORT_DESCRIPTION = '🏆 Премия гимназии № 43 · 25 декабря. Личный код, голосование и твой прогресс.';
+const BOT_SCHEMA = 'CREATE TABLE IF NOT EXISTS telegram_subscriptions (chat_id TEXT PRIMARY KEY NOT NULL, epoch TEXT NOT NULL, edition TEXT NOT NULL, created_at INTEGER NOT NULL, delivered_at INTEGER, lease_until INTEGER NOT NULL DEFAULT 0, lease_token TEXT NOT NULL DEFAULT \'\', retry_at INTEGER NOT NULL DEFAULT 0)';
+const botSchemaReady=new WeakMap();
+function ensureBotSchema(db){
+  if(!botSchemaReady.has(db)){
+    const task=db.prepare(BOT_SCHEMA).run().catch(error=>{botSchemaReady.delete(db);throw error;});
+    botSchemaReady.set(db,task);
+  }
+  return botSchemaReady.get(db);
+}
+async function getSetting(db,key){return (await db.prepare('SELECT value FROM settings WHERE key=?').bind(key).first())?.value??null;}
+async function putSetting(db,key,value){return db.prepare('INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key,String(value)).run();}
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function background(ctx,promise){if(ctx?.waitUntil)ctx.waitUntil(promise.catch(()=>{}));else promise.catch(()=>{});}
+let presentationFlight=null,presentationRetryAt=0;
+async function ensureBotPresentation(env){
+  if(presentationFlight)return presentationFlight;
+  if(Date.now()<presentationRetryAt)return;
+  presentationFlight=(async()=>{
+    if(await getSetting(env.DB,'tg_presentation_version')===BOT_VERSION)return;
+    await telegramCall(env,'setMyCommands',{commands:BOT_COMMANDS});
+    await telegramCall(env,'setMyDescription',{description:BOT_DESCRIPTION});
+    await telegramCall(env,'setMyShortDescription',{short_description:BOT_SHORT_DESCRIPTION});
+    await telegramCall(env,'setChatMenuButton',{menu_button:{type:'commands'}});
+    const me=await telegramCall(env,'getMe');
+    if(typeof me.username==='string'&&/^[A-Za-z0-9_]{5,32}$/.test(me.username))await putSetting(env.DB,'tg_bot_username',me.username);
+    await putSetting(env.DB,'tg_presentation_version',BOT_VERSION);
+  })();
+  try{await presentationFlight;}catch{presentationRetryAt=Date.now()+60000;}finally{presentationFlight=null;}
+}
+function botMenu(admin=false){
+  const keyboard=[
+    [{text:'🗳 Голосовать'},{text:'🔑 Мой код'}],
+    [{text:'📊 Мой прогресс'},{text:'ℹ️ О премии'}],
+    [{text:'🔔 Сообщить об открытии'},{text:'🔕 Не уведомлять'}]
+  ];
+  if(admin)keyboard.push([{text:'⚙️ Организатор'}]);
+  return {keyboard,resize_keyboard:true,is_persistent:true,one_time_keyboard:false,input_field_placeholder:'Выбери действие в меню'};
+}
+async function botIdentity(env,userId){
+  const epoch=await tgEpoch(env.DB);
+  const bytes=await tgHmac(env,'gym43:voter:'+epoch+':'+userId);
+  const code=Array.from(bytes.slice(0,12),x=>ALPHABET[x&31]).join('').match(/.{4}/g).join('-');
+  const hash=await hashCode(code);
+  return {epoch,code,hash,issued:await exists(env.DB,hash)};
+}
+function voteKeyboard(code){
+  return {inline_keyboard:[[{text:'🗳 Голосовать',url:VOTING_SITE+'#code='+encodeURIComponent(code),style:'primary'}],[{text:'📋 Скопировать код',copy_text:{text:code}}]]};
+}
+async function showBotMenu(env,m){
+  const open=await isOpen(env.DB),available=CATEGORIES.filter(c=>c[2].length).length;
+  const text=['🏆 <b>Твои герои · Премия 43</b>','25 декабря · Гимназия № 43','',open?'🟢 Голосование открыто':'🟡 Голосование пока закрыто','Участники добавлены в '+available+' из '+CATEGORIES.length+' номинаций.','','Выбирай своих фаворитов на сайте. Здесь твой код, прогресс и всё о премии.'].join('\n');
+  await tgSend(env,m.chat.id,text,botMenu(await isTelegramAdmin(env,m.from.id)),'HTML');
+}
+async function requireSchoolInvite(env,chatId){
+  await tgSend(env,chatId,'🎟 <b>Нужен школьный билет</b>\n\nДля первого получения кода открой ссылку-приглашение из школьного чата.\n\nЕсли приглашения нет, попроси его у организаторов. О премии можно узнать через /about.',{inline_keyboard:[[{text:'Посмотреть сайт',url:VOTING_SITE}]]},'HTML');
+}
+async function showBotTicket(env,m,identity){
+  const open=await isOpen(env.DB);
+  const text=['🎟 <b>Твой личный билет</b>','', '<code>'+identity.code+'</code>','','Нажми на код или кнопку «Скопировать код».','По кнопке «Голосовать» код подставится сам.','',open?'🟢 Голосование открыто. Выбирай своих фаворитов.':'🟡 Пока можно посмотреть участников. Голосование откроют организаторы.','','<i>Один код на все номинации. Не передавай свой код и личную ссылку другим.</i>'].join('\n');
+  await tgSend(env,m.chat.id,text,voteKeyboard(identity.code),'HTML');
+}
+async function showBotProgress(env,m,identity){
+  const voted=new Set(await used(env.DB,identity.hash)),available=CATEGORIES.filter(c=>c[2].length).length;
+  const completed=CATEGORIES.filter((c,i)=>c[2].length&&voted.has(i)).length;
+  const lines=CATEGORIES.map((c,i)=>(!c[2].length?'⏳ ':voted.has(i)?'✅ ':'▫️ ')+escapeHtml(c[0]));
+  const text=['📊 <b>Твой прогресс</b>','Принято голосов: <b>'+completed+' из '+available+'</b>','',...lines,'',completed===available&&available>0?'Все доступные голоса приняты. Увидимся на премии!':'Можно вернуться на сайт и продолжить с того же места.','', '✅ Голос принят · ⏳ Ждём список участников','В прогрессе видны только пройденные номинации.'].join('\n');
+  await tgSend(env,m.chat.id,text,{inline_keyboard:[[{text:'Открыть голосование',url:VOTING_SITE+'#code='+encodeURIComponent(identity.code)}]]},'HTML');
+}
+async function showBotAbout(env,m){
+  await tgSend(env,m.chat.id,[
+    '✨ <b>Этот вечер. Твои герои.</b>',
+    '25 декабря 2026 · Гимназия № 43 · Омск','',
+    'Новогоднюю премию создаёт и ведёт <b>Династия 11-х классов</b>. На дискотеке узнаем, кому достанутся награды.','',
+    '<b>Как голосовать</b>',
+    '1. Получи личный код по школьному приглашению.',
+    '2. Открой сайт по кнопке «Голосовать».',
+    '3. Выбери одного участника в каждой доступной номинации.','',
+    'После отправки изменить голос нельзя. Пустые списки появятся позже. На сайте не нужно вводить имя или телефон.','',
+    'Код: /code · Прогресс: /progress\nУведомление об открытии: /notify'
+  ].join('\n'),{inline_keyboard:[[{text:'Открыть сайт премии',url:VOTING_SITE}]]},'HTML');
+}
+async function subscribeToOpening(env,m,identity){
+  if(await isOpen(env.DB)){
+    await tgSend(env,m.chat.id,'🟢 <b>Голосование уже открыто</b>\n\nМожно выбирать своих фаворитов прямо сейчас.',voteKeyboard(identity.code),'HTML');return;
+  }
+  await env.DB.prepare('INSERT INTO telegram_subscriptions(chat_id,epoch,edition,created_at) VALUES (?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET epoch=excluded.epoch,edition=excluded.edition,created_at=excluded.created_at,delivered_at=NULL,lease_until=0,lease_token=\'\',retry_at=0 WHERE telegram_subscriptions.epoch<>excluded.epoch OR telegram_subscriptions.edition<>excluded.edition OR telegram_subscriptions.delivered_at IS NOT NULL').bind(String(m.chat.id),identity.epoch,EDITION,Date.now()).run();
+  await tgSend(env,m.chat.id,'🔔 <b>Сообщу об открытии</b>\n\nКогда организаторы откроют голосование, пришлю уведомление.\n\nДля этого сохраняется ID этого чата. Отключить уведомление: /unnotify.',botMenu(await isTelegramAdmin(env,m.from.id)),'HTML');
+}
+async function unsubscribeFromOpening(env,m){
+  await env.DB.prepare('DELETE FROM telegram_subscriptions WHERE chat_id=?').bind(String(m.chat.id)).run();
+  await tgSend(env,m.chat.id,'🔕 Уведомление отключено. Подписку этого чата удалил.\n\nКод и принятые голоса остаются на месте.',botMenu(await isTelegramAdmin(env,m.from.id)),'HTML');
+}
+async function drainNotifications(env){
+  if(!telegramConfigured(env))return {sent:0};
+  await ensureBotSchema(env.DB);
+  if(!await isOpen(env.DB))return {sent:0};
+  const now=Date.now(),retryAt=Number(await getSetting(env.DB,'tg_notify_retry_at')||0);
+  if(now<retryAt)return {sent:0};
+  const epoch=await getSetting(env.DB,'tg_epoch');if(!epoch)return {sent:0};
+  const lease=hex(crypto.getRandomValues(new Uint8Array(12)));
+  const claimed=await env.DB.prepare('UPDATE telegram_subscriptions SET lease_token=?,lease_until=? WHERE chat_id IN (SELECT chat_id FROM telegram_subscriptions WHERE epoch=? AND edition=? AND delivered_at IS NULL AND retry_at<=? AND lease_until<=? ORDER BY created_at LIMIT 10) RETURNING chat_id').bind(lease,now+300000,epoch,EDITION,now,now).all();
+  let sent=0;
+  for(const row of claimed.results){
+    if(Date.now()-now>18000)break;
+    const active=await env.DB.prepare("SELECT chat_id FROM telegram_subscriptions WHERE chat_id=? AND lease_token=? AND epoch=? AND edition=? AND delivered_at IS NULL AND (SELECT value FROM settings WHERE key='open')='1' AND (SELECT value FROM settings WHERE key='tg_epoch')=?").bind(row.chat_id,lease,epoch,EDITION,epoch).first();
+    if(!active)continue;
+    try{
+      await telegramCall(env,'sendMessage',{chat_id:row.chat_id,text:'🟢 <b>Голосование открыто!</b>\n\nПора выбрать своих фаворитов на премии гимназии № 43.\n\nНажми «Мой код» в меню или отправь /code, чтобы получить личную ссылку.\n\nУвидимся 25 декабря ✨',parse_mode:'HTML',link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть сайт',url:VOTING_SITE}]]}});
+      await env.DB.prepare('UPDATE telegram_subscriptions SET delivered_at=?,lease_token=\'\',lease_until=0 WHERE chat_id=? AND lease_token=?').bind(Date.now(),row.chat_id,lease).run();sent++;
+    }catch(error){
+      if(error.telegramStatus===403){await env.DB.prepare('DELETE FROM telegram_subscriptions WHERE chat_id=? AND lease_token=?').bind(row.chat_id,lease).run();continue;}
+      const retry=Date.now()+Math.max(60000,(Number(error.retryAfter)||0)*1000);
+      await env.DB.prepare('UPDATE telegram_subscriptions SET retry_at=?,lease_token=\'\',lease_until=0 WHERE chat_id=? AND lease_token=?').bind(retry,row.chat_id,lease).run();
+      if(error.telegramStatus===429){await putSetting(env.DB,'tg_notify_retry_at',retry);break;}
+    }
+  }
+  await env.DB.prepare('UPDATE telegram_subscriptions SET lease_token=\'\',lease_until=0 WHERE lease_token=?').bind(lease).run();
+  return {sent};
+}
+const BOT_ALIASES=new Map([
+  ['🗳 Голосовать','/code'],['🔑 Мой код','/code'],['📊 Мой прогресс','/progress'],['ℹ️ О премии','/about'],
+  ['🔔 Сообщить об открытии','/notify'],['🔕 Не уведомлять','/unnotify'],['⚙️ Организатор','/admin'],
+  ['📊 Статистика','/stats'],['🏆 Результаты','/results'],['🟢 Открыть голосование','/open'],['🔴 Закрыть голосование','/close'],['↩️ Назад','/menu']
+]);
+async function telegramWebhook(request,env,ctx){
   const done=()=>new Response('OK',{status:200});
   if(request.method!=='POST'||!telegramConfigured(env))return new Response('Not found',{status:404});
-  const secret=request.headers.get('X-Telegram-Bot-Api-Secret-Token');
-  if(!await equalText(secret,await tgWebhookSecret(env)))return new Response('Forbidden',{status:403});
+  if(!await equalText(request.headers.get('X-Telegram-Bot-Api-Secret-Token'),await tgWebhookSecret(env)))return new Response('Forbidden',{status:403});
   let update;
   try{const raw=await request.text();if(raw.length>64000)return done();update=JSON.parse(raw);}catch{return done();}
   const m=update?.message;
   if(!m||typeof m.text!=='string'||!Number.isSafeInteger(m.chat?.id)||!Number.isSafeInteger(m.from?.id)||m.from.is_bot)return done();
-  const command=m.text.trim().split(/\s+/);
-  const cmd=command[0].split('@')[0];
-  const chatId=m.chat.id;
+  const parts=m.text.trim().split(/\s+/),cmd=BOT_ALIASES.get(m.text.trim())||parts[0].split('@')[0].toLowerCase(),args=parts.slice(1);
   try{
     if(m.chat.type!=='private'){
-      if(cmd==='/chatid')await tgSend(env,chatId,'ID этого чата: '+chatId+'.');
+      if(cmd==='/chatid')await tgSend(env,m.chat.id,'ID этого чата: '+m.chat.id+'.');
       return done();
     }
-    if(cmd!=='/start'&&cmd!=='/link'){
-      await tgSend(env,chatId,'Открой школьную ссылку-приглашение или отправь /start, чтобы получить свою ссылку для голосования.');
-      return done();
+    if(m.chat.id!==m.from.id||m.from.id<=0)return done();
+    await ensureBotSchema(env.DB);
+    background(ctx,ensureBotPresentation(env));
+    if(await handleBotAdmin(env,m,cmd,args,ctx))return done();
+    if(cmd==='/about'||cmd==='/help'){await showBotAbout(env,m);return done();}
+    if(cmd==='/menu'){await showBotMenu(env,m);return done();}
+    if(cmd==='/unnotify'){await unsubscribeFromOpening(env,m);return done();}
+    if(cmd==='/chatid'||cmd==='/id'){await tgSend(env,m.chat.id,'Твой Telegram ID: <code>'+m.from.id+'</code>',undefined,'HTML');return done();}
+    if(!['/start','/code','/link','/progress','/notify'].includes(cmd)){
+      await tgSend(env,m.chat.id,'Выбери действие в меню. Личный код: /code, прогресс: /progress.',botMenu(await isTelegramAdmin(env,m.from.id)),'HTML');return done();
     }
-    const epoch=await tgEpoch(env.DB);
-    const bytes=await tgHmac(env,'gym43:voter:'+epoch+':'+m.from.id);
-    const voterCode=Array.from(bytes.slice(0,12),x=>ALPHABET[x&31]).join('').match(/.{4}/g).join('-');
-    const codeHash=await hashCode(voterCode);
-    const issued=await exists(env.DB,codeHash);
-    if(!issued){
-      const invite=hex(await tgHmac(env,'gym43:invite:'+epoch)).slice(0,40);
-      if(!await equalText(command[1],invite)){
-        await tgSend(env,chatId,'Для первого получения кода открой личный чат с ботом по ссылке из школьного чата.');
-        return done();
-      }
-      const groups=allowedChats(env);
-      if(groups.length){
-        let member;
-        try{member=await tgIsMember(env,groups,m.from.id);}catch{
-          await tgSend(env,chatId,'Не удалось проверить школьный чат. Попробуй позже или обратись к организатору.');
-          return done();
+    const identity=await botIdentity(env,m.from.id);
+    if(!identity.issued&&cmd==='/start'){
+      const invite=hex(await tgHmac(env,'gym43:invite:'+identity.epoch)).slice(0,40);
+      if(await equalText(args[0],invite)){
+        const groups=allowedChats(env);
+        if(groups.length){
+          let member;
+          try{member=await tgIsMember(env,groups,m.from.id);}catch{await tgSend(env,m.chat.id,'Не удалось проверить школьный чат. Попробуй позже или обратись к организатору.');return done();}
+          if(!member){await tgSend(env,m.chat.id,'Этот аккаунт не найден в разрешённых школьных чатах. Обратись к организатору.');return done();}
         }
-        if(!member){await tgSend(env,chatId,'Этот аккаунт не найден в разрешённых школьных чатах. Обратись к организатору.');return done();}
-      }
-      await env.DB.prepare("INSERT OR IGNORE INTO codes(code) SELECT ? WHERE (SELECT COUNT(*) FROM codes)<? AND (SELECT value FROM settings WHERE key='tg_epoch')=?").bind(codeHash,TELEGRAM_LIMIT,epoch).run();
-      if(!await exists(env.DB,codeHash)){
-        await tgSend(env,chatId,'Код не выдан: лимит достигнут или приглашение устарело. Обратись к организатору.');
-        return done();
+        await env.DB.prepare("INSERT OR IGNORE INTO codes(code) SELECT ? WHERE (SELECT COUNT(*) FROM codes)<? AND (SELECT value FROM settings WHERE key='tg_epoch')=?").bind(identity.hash,TELEGRAM_LIMIT,identity.epoch).run();
+        identity.issued=await exists(env.DB,identity.hash);
+        if(!identity.issued){await tgSend(env,m.chat.id,'Код не выдан: лимит достигнут или приглашение устарело. Обратись к организатору.');return done();}
       }
     }
-    const link=VOTING_SITE+'#code='+encodeURIComponent(voterCode);
-    const welcome=[
-      '🏆 <b>Новогодняя премия</b>',
-      'Гимназия № 43 · 2026',
-      '',
-      'Выбери своих фаворитов в '+CATEGORIES.length+' номинациях.',
-      '',
-      '<b>Твой личный код</b>',
-      '<code>'+voterCode+'</code>',
-      '',
-      'Нажми на код или «Скопировать код».',
-      'По кнопке «Голосовать» код подставится сам.',
-      '',
-      '<i>Не передавай свой код и ссылку другим.</i>'
-    ].join('\n');
-    await tgSend(env,chatId,welcome,{inline_keyboard:[
-      [{text:'🗳 Голосовать',url:link,style:'primary'}],
-      [{text:'📋 Скопировать код',copy_text:{text:voterCode}}]
-    ]},'HTML');
+    if(cmd==='/start')await showBotMenu(env,m);
+    if(!identity.issued){await requireSchoolInvite(env,m.chat.id);return done();}
+    if(cmd==='/progress')await showBotProgress(env,m,identity);
+    else if(cmd==='/notify')await subscribeToOpening(env,m,identity);
+    else await showBotTicket(env,m,identity);
     return done();
-  }catch{
-    return new Response('Temporary failure',{status:503});
+  }catch{return new Response('Temporary failure',{status:503});}
+}
+
+// Telegram organizer access is granted only by an authenticated, expiring web link.
+const TG_ADMIN_LINK_TTL_MS = 5 * 60 * 1000;
+const TG_ADMIN_ACTION_TTL_MS = 90 * 1000;
+const TG_ADMIN_CONFIRM_OPEN = '✅ Подтвердить открытие';
+const TG_ADMIN_CONFIRM_CLOSE = '✅ Подтвердить закрытие';
+const TG_ADMIN_NOW_SQL = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)";
+
+function tgAdminParse(raw){
+  if(typeof raw!=='string')return null;
+  try{const value=JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}
+}
+function tgAdminEscape(value,max=240){
+  return Array.from(String(value)).slice(0,max).join('').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function tgAdminKeyboard(){
+  return {keyboard:[
+    [{text:'📊 Статистика'},{text:'🏆 Результаты'}],
+    [{text:'🟢 Открыть голосование'},{text:'🔴 Закрыть голосование'}],
+    [{text:'↩️ Назад'}]
+  ],resize_keyboard:true,is_persistent:true,input_field_placeholder:'Управление премией'};
+}
+function tgAdminConfirmKeyboard(open){
+  return {keyboard:[[{text:open?TG_ADMIN_CONFIRM_OPEN:TG_ADMIN_CONFIRM_CLOSE}],[{text:'↩️ Назад'}]],resize_keyboard:true,is_persistent:true};
+}
+async function isTelegramAdmin(env,userId){
+  if(!Number.isSafeInteger(userId)||userId<=0)return false;
+  const owner=await getSetting(env.DB,'tg_admin_user_id');
+  return typeof owner==='string'&&owner===String(userId);
+}
+async function createTelegramAdminLink(env){
+  const me=await telegramCall(env,'getMe');
+  if(!me||typeof me.username!=='string'||!/^[A-Za-z0-9_]{3,64}$/.test(me.username))throw Error('Не удалось получить имя бота. Проверь подключение Telegram.');
+  const nonce=hex(crypto.getRandomValues(new Uint8Array(24)));
+  const hash=hex(await digest(nonce));
+  await putSetting(env.DB,'tg_admin_link',JSON.stringify({hash,expiresAt:Date.now()+TG_ADMIN_LINK_TTL_MS}));
+  const link='https://t.me/'+me.username+'?start=admin_'+nonce;
+  return {link,message:'Эта личная ссылка даст твоему Telegram-аккаунту доступ к управлению голосованием. Открой её только сам. Она действует 5 минут и сработает один раз.\n\n'+link};
+}
+async function revokeTelegramAdmin(env){
+  await env.DB.batch(['tg_admin_user_id','tg_admin_link','tg_admin_action'].map(key=>env.DB.prepare('DELETE FROM settings WHERE key=?').bind(key)));
+  return {message:'Telegram-панель организатора отключена. Неподтверждённые ссылки и действия отменены.'};
+}
+async function tgAdminClaim(env,m,payload){
+  const fail=()=>tgSend(env,m.chat.id,'Ссылка подключения недействительна или уже истекла. Создай новую в панели организатора на сайте.',botMenu(false));
+  if(!/^admin_[a-f0-9]{48}$/.test(payload)){await fail();return;}
+  const raw=await getSetting(env.DB,'tg_admin_link');
+  const pending=tgAdminParse(raw);
+  if(!pending||typeof pending.hash!=='string'||!/^[a-f0-9]{64}$/.test(pending.hash)||!Number.isFinite(pending.expiresAt)||pending.expiresAt<=Date.now()){await fail();return;}
+  if(hex(await digest(payload.slice(6)))!==pending.hash){await fail();return;}
+  const owner=String(m.from.id);
+  // The token guard is repeated in SQL so concurrent claims cannot both win.
+  const match="EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_link' AND value=? AND json_extract(value,'$.expiresAt')>"+TG_ADMIN_NOW_SQL+")";
+  const result=await env.DB.batch([
+    env.DB.prepare("INSERT INTO settings(key,value) SELECT 'tg_admin_user_id',? WHERE "+match+" ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(owner,raw),
+    env.DB.prepare("DELETE FROM settings WHERE key='tg_admin_action' AND "+match+" AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_user_id' AND value=?)").bind(raw,owner),
+    env.DB.prepare("DELETE FROM settings WHERE key='tg_admin_link' AND value=?").bind(raw)
+  ]);
+  if(Number(result[0]?.meta?.changes)!==1){await fail();return;}
+  await tgSend(env,m.chat.id,'<b>Панель организатора подключена</b>\n\nТеперь здесь доступны статистика, результаты и управление голосованием. Открытие и закрытие всегда требуют подтверждения.',tgAdminKeyboard());
+}
+async function tgAdminCancelAction(env,userId){
+  await env.DB.prepare("DELETE FROM settings WHERE key='tg_admin_action' AND json_extract(value,'$.owner')=?").bind(String(userId)).run();
+}
+async function tgAdminShowStats(env,chatId){
+  const [issued,participants,votes,subscription]=await env.DB.batch([
+    env.DB.prepare('SELECT COUNT(*) AS n FROM codes'),
+    env.DB.prepare('SELECT COUNT(DISTINCT code) AS n FROM election_used_codes WHERE edition=?').bind(EDITION),
+    env.DB.prepare('SELECT COALESCE(SUM(votes),0) AS n FROM election_vote_counts WHERE edition=?').bind(EDITION),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM telegram_subscriptions WHERE edition=? AND epoch=(SELECT value FROM settings WHERE key='tg_epoch')").bind(EDITION)
+  ]);
+  const n=result=>Number(result.results?.[0]?.n)||0;
+  await tgSend(env,chatId,[
+    '<b>Статистика премии</b>',
+    '',
+    'Голосование: '+(await isOpen(env.DB)?'открыто':'закрыто'),
+    'Выдано кодов: '+n(issued),
+    'Участников с принятым голосом: '+n(participants),
+    'Всего принятых голосов: '+n(votes),
+    'Подписались на уведомление: '+n(subscription),
+    'Заполнено номинаций: '+CATEGORIES.filter(c=>c[2].length>0).length+' из '+CATEGORIES.length
+  ].join('\n'),tgAdminKeyboard());
+}
+async function tgAdminShowResults(env,chatId){
+  const rows=await env.DB.prepare('SELECT category,candidate,votes FROM election_vote_counts WHERE edition=?').bind(EDITION).all();
+  const counts=new Map(rows.results.map(row=>[row.category+':'+row.candidate,Number(row.votes)||0]));
+  const lines=['<b>Результаты премии</b>','Текущие итоги доступны только организатору.'];
+  CATEGORIES.forEach((category,i)=>{
+    lines.push('\n<b>'+tgAdminEscape(category[0],120)+'</b>');
+    if(!category[2].length)lines.push('Номинанты пока не добавлены.');
+    else category[2].forEach((name,j)=>lines.push('• '+tgAdminEscape(name)+' · '+(counts.get(i+':'+j)||0)));
+  });
+  const chunks=[];let chunk='';
+  for(const line of lines){
+    if(chunk.length+line.length+1>3700){chunks.push(chunk);chunk='';}
+    chunk+=(chunk?'\n':'')+line;
   }
+  if(chunk)chunks.push(chunk);
+  // Keep very large future rosters within one Worker's external-request budget.
+  const shown=chunks.slice(0,8);
+  if(chunks.length>shown.length)shown[shown.length-1]+='\n\nПолный список результатов доступен в панели организатора на сайте.';
+  for(let i=0;i<shown.length;i++)await tgSend(env,chatId,shown[i],i===shown.length-1?tgAdminKeyboard():undefined);
+}
+async function tgAdminRequestState(env,m,open){
+  if(!Number.isSafeInteger(m.message_id)||m.message_id<=0){
+    await tgSend(env,m.chat.id,'Не удалось подготовить подтверждение. Отправь команду ещё раз.',tgAdminKeyboard());return;
+  }
+  const current=await isOpen(env.DB);
+  if(current===open){
+    await tgAdminCancelAction(env,m.from.id);
+    await tgSend(env,m.chat.id,open?'Голосование уже открыто.':'Голосование уже закрыто.',tgAdminKeyboard());return;
+  }
+  const action={owner:String(m.from.id),action:open?'open':'close',expiresAt:Date.now()+TG_ADMIN_ACTION_TTL_MS,requestMessageId:m.message_id,expectedOpen:current};
+  await putSetting(env.DB,'tg_admin_action',JSON.stringify(action));
+  const text=open?'<b>Открыть голосование?</b>\n\nУченики смогут отправлять голоса на сайте. Подписавшимся на уведомление начнут приходить сообщения об открытии.':'<b>Закрыть голосование?</b>\n\nНовые голоса перестанут приниматься. Все уже принятые голоса сохранятся.';
+  await tgSend(env,m.chat.id,text+'\n\nПодтверждение действует 90 секунд.',tgAdminConfirmKeyboard(open));
+}
+async function tgAdminConfirmState(env,m,open,ctx){
+  const raw=await getSetting(env.DB,'tg_admin_action');
+  const pending=tgAdminParse(raw);
+  const owner=String(m.from.id);
+  if(!pending||pending.owner!==owner||pending.action!==(open?'open':'close')||pending.expectedOpen!==!open||!Number.isFinite(pending.expiresAt)||pending.expiresAt<=Date.now()||!Number.isSafeInteger(pending.requestMessageId)||!Number.isSafeInteger(m.message_id)||m.message_id<=pending.requestMessageId){
+    await tgSend(env,m.chat.id,'Подтверждение устарело или действие уже выполнено. Начни действие заново в панели организатора.',tgAdminKeyboard());return;
+  }
+  const target=open?'1':'0',expected=pending.expectedOpen?'1':'0';
+  // State change and one-time consumption are one transaction. Recheck owner in SQL.
+  const result=await env.DB.batch([
+    env.DB.prepare("INSERT INTO settings(key,value) SELECT 'open',? WHERE EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_action' AND value=? AND json_extract(value,'$.expiresAt')>"+TG_ADMIN_NOW_SQL+") AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_user_id' AND value=?) AND COALESCE((SELECT value FROM settings WHERE key='open'),'0')=? ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(target,raw,owner,expected),
+    env.DB.prepare("DELETE FROM settings WHERE key='tg_admin_action' AND value=? AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_user_id' AND value=?)").bind(raw,owner)
+  ]);
+  if(Number(result[0]?.meta?.changes)!==1){
+    await tgSend(env,m.chat.id,'Состояние голосования изменилось. Начни действие заново в панели организатора.',tgAdminKeyboard());return;
+  }
+  if(open){
+    const delivery=drainNotifications(env).catch(()=>{});
+    if(ctx&&typeof ctx.waitUntil==='function')ctx.waitUntil(delivery);else await delivery;
+  }
+  await tgSend(env,m.chat.id,open?'<b>Голосование открыто</b>\n\nУченики могут отправлять голоса на сайте.':'<b>Голосование закрыто</b>\n\nНовые голоса больше не принимаются. Все принятые голоса сохранены.',tgAdminKeyboard());
+}
+async function handleBotAdmin(env,m,cmd,args,ctx){
+  const privateMessage=m?.chat?.type==='private'&&Number.isSafeInteger(m.chat.id)&&m.chat.id>0&&Number.isSafeInteger(m.from?.id)&&m.from.id===m.chat.id&&!m.from.is_bot;
+  const argument=Array.isArray(args)?String(args[0]||''):typeof args==='string'?args.trim().split(/\s+/)[0]:'';
+  const text=typeof m?.text==='string'?m.text.trim():'';
+  const confirmOpen=text===TG_ADMIN_CONFIRM_OPEN||cmd==='/confirm_open';
+  const confirmClose=text===TG_ADMIN_CONFIRM_CLOSE||cmd==='/confirm_close';
+  if(cmd==='/start'&&argument.startsWith('admin_')){
+    if(privateMessage)await tgAdminClaim(env,m,argument);
+    return true;
+  }
+  if(text==='↩️ Назад')cmd='/cancel';
+  const recognized=['/admin','/stats','/results','/open','/close','/cancel'].includes(cmd)||confirmOpen||confirmClose;
+  if(!recognized)return false;
+  if(!privateMessage)return true;
+  if(!await isTelegramAdmin(env,m.from.id)){
+    await tgSend(env,m.chat.id,'Эта команда доступна только организатору.',botMenu(false));return true;
+  }
+  if(confirmOpen||confirmClose){await tgAdminConfirmState(env,m,confirmOpen,ctx);return true;}
+  if(cmd==='/cancel'){
+    await tgAdminCancelAction(env,m.from.id);
+    await tgSend(env,m.chat.id,'Неподтверждённое действие отменено. Главное меню.',botMenu(true));return true;
+  }
+  if(cmd==='/admin'){
+    await tgAdminCancelAction(env,m.from.id);
+    await tgSend(env,m.chat.id,'<b>Панель организатора</b>\n\nГолосование: '+(await isOpen(env.DB)?'открыто':'закрыто')+'.\nВыбери действие ниже.',tgAdminKeyboard());return true;
+  }
+  if(cmd==='/stats'){await tgAdminShowStats(env,m.chat.id);return true;}
+  if(cmd==='/results'){await tgAdminShowResults(env,m.chat.id);return true;}
+  await tgAdminRequestState(env,m,cmd==='/open');return true;
 }
 
 function validCategory(i){return Number.isInteger(i)&&i>=0&&i<CATEGORIES.length;}
 export default {
-  async fetch(request,env){
+  async scheduled(controller,env,ctx){
+    if(!telegramConfigured(env))return;
+    await ensureBotSchema(env.DB);
+    await putSetting(env.DB,'tg_cron_last_at',Date.now());
+    await ensureBotPresentation(env);
+    await drainNotifications(env);
+  },
+  async fetch(request,env,ctx){
     const url=new URL(request.url),path=url.pathname,origin=request.headers.get('Origin')||'';
     const reply=(data,status=200)=>json(data,status,origin);
     const error=(message,status)=>reply({error:message},status);
@@ -299,13 +589,13 @@ export default {
       if((request.method==='GET'||request.method==='HEAD')&&path==='/'){
         return new Response(null,{status:302,headers:{'Location':VOTING_SITE,'Cache-Control':'no-store'}});
       }
-      if(path==='/telegram/webhook')return await telegramWebhook(request,env);
+      if(path==='/telegram/webhook')return await telegramWebhook(request,env,ctx);
       if(request.method==='GET'&&path==='/admin'){
         return new Response(ADMIN_HTML,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'}});
       }
       if(request.method==='GET'&&path==='/health'){
         const r=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('codes','used_codes','vote_counts','settings','election_used_codes','election_vote_counts') ORDER BY name").all();
-        return reply({ok:r.results.length===6,version:VERSION,edition:EDITION,revision:await catalogueRevision(),tables:r.results.map(x=>x.name)});
+        return reply({ok:r.results.length===6,version:VERSION,edition:EDITION,revision:await catalogueRevision(),tables:r.results.map(x=>x.name),bot:{version:BOT_VERSION,profileReady:await getSetting(env.DB,'tg_presentation_version')===BOT_VERSION,schedulerLastRun:await getSetting(env.DB,'tg_cron_last_at')}});
       }
       if(request.method==='GET'&&path==='/api/ballot')return reply({edition:EDITION,revision:await catalogueRevision(),categories:CATEGORIES});
       if(request.method==='GET'&&path==='/api/categories')return reply(CATEGORIES);
@@ -324,6 +614,14 @@ export default {
           await db.batch(schema.map(sql=>db.prepare(sql)));
           return reply({message:'База настроена. Существующие голоса не изменены.'});
         }
+        if(action==='telegram-admin')return reply(await createTelegramAdminLink(env));
+        if(action==='telegram-admin-revoke')return reply(await revokeTelegramAdmin(env));
+        if(action==='telegram-profile'){
+          const configError=telegramConfigError(env);if(configError)return error(configError,400);
+          await ensureBotPresentation(env);
+          const ready=await getSetting(db,'tg_presentation_version')===BOT_VERSION;
+          return reply({message:ready?'Меню и описание бота обновлены. Открой бота и отправь /start.':'Telegram пока не принял обновление. Попробуй чуть позже.'},ready?200:503);
+        }
         if(action==='telegram'){
           try{return reply(await telegramSetup(env,url.origin));}
           catch(e){return error(e.message==='Telegram API unavailable'||e.telegramStatus?'Telegram API: проверь токен, доступность Telegram и права бота.':String(e.message).slice(0,250),400);}
@@ -334,6 +632,7 @@ export default {
           const fresh=hex(crypto.getRandomValues(new Uint8Array(16)));
           await db.batch([
             db.prepare("UPDATE settings SET value=CASE WHEN value='0' THEN '0' ELSE NULL END WHERE key='open'"),
+            db.prepare("DELETE FROM settings WHERE key='tg_admin_action'"),
             db.prepare('DELETE FROM election_used_codes'),
             db.prepare('DELETE FROM election_vote_counts'),
             db.prepare('DELETE FROM used_codes'),
@@ -345,7 +644,11 @@ export default {
         }
         if(action==='state'){
           if(typeof body.open!=='boolean')return error('Некорректный статус',400);
-          await db.prepare("INSERT INTO settings(key,value) VALUES ('open',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.open?'1':'0').run();
+          await db.batch([
+            db.prepare("INSERT INTO settings(key,value) VALUES ('open',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.open?'1':'0'),
+            db.prepare("DELETE FROM settings WHERE key='tg_admin_action'")
+          ]);
+          if(body.open)background(ctx,drainNotifications(env));
           return reply({message:body.open?'Голосование открыто':'Голосование закрыто'});
         }
         if(action==='codes'){

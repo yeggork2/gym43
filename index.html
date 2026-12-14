@@ -295,6 +295,42 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 .hero-description{text-wrap:pretty;max-width:380px}
 @media(max-width:760px){.hosts{gap:12px}.hosts-seal{width:44px}.hosts strong{font-size:21px}.hosts span{font-size:9px;letter-spacing:.16em}.hero-description{max-width:355px}}
 @media(max-width:420px){.hosts strong{font-size:20px}.hosts span{font-size:8.5px}.hosts-seal{width:41px}}
+
+.motion-switch{position:absolute;z-index:4;top:65%;right:3%;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #e6ca8f50;background:#15130ebe;color:#f5dcad;transition:background .2s}
+.motion-switch:hover{background:#40321e}
+.motion-switch svg{width:15px;height:15px;fill:currentColor}
+.motion-switch .play,.is-still .motion-switch .pause{display:none}
+.is-still .motion-switch .play{display:block}
+.is-still .glint{animation-play-state:paused}
+@media(max-width:760px){.motion-switch{top:46%;right:1%;width:36px;height:36px}}
+@media(prefers-reduced-motion:no-preference){
+ .ballot-dialog[open]{animation:unfold .38s cubic-bezier(.16,1,.3,1)}
+ .ballot-dialog[open]::backdrop{animation:dim-in .28s ease-out}
+ .ballot-dialog[open] .choice{animation:row-in .34s cubic-bezier(.21,.85,.29,1) var(--row-delay,0ms) backwards}
+ .choice{position:relative;isolation:isolate;overflow:hidden}
+ .choice::before,.card::after{content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-105%);background:linear-gradient(112deg,transparent 23%,#fff5b559 45%,#fffdf4ad 49%,transparent 71%)}
+ .card::after{opacity:.16}
+ .card:enabled:focus-visible::after,.choice:has(input:checked)::before{animation:sweep .68s ease-out}
+ .card:enabled:active{transform:scale(.977);transition:transform .1s}
+ .choice-name,.choice-index,.choice input{position:relative;z-index:1}
+ .choice:has(input:checked) .choice-name{animation:pick .4s ease-out}
+ .choice:has(input:checked) :is(.royal-crown,.pair-heart,.choice-index),.choice input:checked{animation:pop-mark .48s cubic-bezier(.18,.8,.36,1.3)}
+ .choice:has(input:checked) .choice-index{color:#80571d}
+ #submit:enabled{animation:button-light .65s ease-out}
+ #msg[data-state="success"]{animation:row-in .45s ease-out}
+ @media(hover:hover){
+  .card:enabled:hover::after{animation:sweep .85s ease-out}
+  .choice:hover .royal-crown,.choice:hover .pair-heart{transform:translateY(-2px) rotate(-6deg) scale(1.13)}
+  .royal-crown,.pair-heart{transition:transform .24s}
+ }
+}
+@keyframes unfold{from{transform:translateY(34px) scale(.967);opacity:0}to{opacity:1;transform:none}}
+@keyframes dim-in{from{opacity:0}to{opacity:1}}
+@keyframes row-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sweep{to{transform:translateX(105%)}}
+@keyframes pick{40%{transform:translateX(4px)}}
+@keyframes pop-mark{0%{transform:scale(.85)}48%{transform:scale(1.23)}100%{transform:none}}
+@keyframes button-light{40%{box-shadow:0 0 0 4px #b38d4938,0 6px 18px #956b2c33}}
 </style>
 </head>
 <body>
@@ -333,7 +369,7 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 </div><h1 id="heroTitle">Этот вечер.<br><em>Твои герои.</em></h1>
 <p class="hero-description">25 декабря мы проведём новогоднюю премию. Чьи имена прозвучат со сцены, решаешь ты.</p>
 <div class="hero-actions"><a class="btn btn-accent" href="#awards">К голосованию <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-aside"><strong>8 номинаций</strong><br>Твой голос решает</span></div></div>
-<div class="hero-art" aria-hidden="true"><span class="stage-edition">НОВОГОДНЯЯ ПРЕМИЯ</span><span class="stage-year">2026</span><canvas id="star"></canvas><span class="glint"></span><span class="glint second"></span><span class="art-caption">GYMNASIUM 43 / AWARDS 2026</span><div class="date-seal"><strong>25</strong><span>декабря<br>2026</span></div></div>
+<div class="hero-art"><button class="motion-switch" type="button" aria-label="Остановить вращение шара"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1l11 7-11 7z"/></svg></button><span class="stage-edition">НОВОГОДНЯЯ ПРЕМИЯ</span><span class="stage-year">2026</span><canvas id="star"></canvas><span class="glint"></span><span class="glint second"></span><span class="art-caption">GYMNASIUM 43 / AWARDS 2026</span><div class="date-seal"><strong>25</strong><span>декабря<br>2026</span></div></div>
 </section>
 <div class="edition-strip"><span>10-е и 11-е классы</span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span class="strip-highlight">Твои люди. Твой выбор.</span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>25 декабря · Омск</span></div>
 <section class="awards" id="awards" aria-labelledby="awardsTitle">
@@ -471,7 +507,7 @@ function openCategory(i){
   $('#modalEyebrow').textContent='Номинация '+String(i+1).padStart(2,'0')+' из '+String(data.length).padStart(2,'0')+' · '+GROUPS.find(group=>group.indices.includes(i)).name;
   $('#title').textContent=data[i][0];$('#desc').textContent=data[i][1];$('#choices').replaceChildren();
   ballotRows(data[i]).forEach(({name,j},position)=>{
-    const label=document.createElement('label');label.className='choice';
+    const label=document.createElement('label');label.className='choice';label.style.setProperty('--row-delay',Math.min(position,6)*37+'ms');
     const number=document.createElement('span');number.className='choice-index';number.textContent=String(position+1).padStart(2,'0');number.setAttribute('aria-hidden','true');
     const text=document.createElement('span');text.className='choice-name';
     const isPair=data[i][0]==='Пара года';
@@ -496,12 +532,14 @@ function openCategory(i){
   $('#nextCategory').hidden=!(i in ballot)||nextAvailable()<0||!votingOpen;
   updateSubmit();
   if(!$('#panel').open){$('#panel').showModal();document.documentElement.classList.add('dialog-open');}
+  $('#panel').scrollTop=0;
   $('#title').focus({preventScroll:true});
 }
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
   filter=button.dataset.filter;
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   document.querySelectorAll('[data-group]').forEach(group=>group.hidden=filter!=='all'&&group.dataset.group!==filter);
+  if(!motionPref.matches)document.querySelectorAll('[data-group]:not([hidden]) .card').forEach((el,k)=>el.animate?.([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:320,delay:35*k,fill:'backwards',easing:'ease-out'}));
 }));
 $('#choices').addEventListener('change',updateSubmit);
 $('#panel').addEventListener('cancel',e=>{if(pending)e.preventDefault();});
@@ -605,36 +643,84 @@ async function loadCategories(){
   }catch(e){accessMessage(e.name==='AbortError'?'Сервер не отвечает. Попробуй ещё раз.':e.message||'Не удалось подключиться.','error');$('#retryLoad').hidden=false;}
   finally{loading=false;}
 }
-function drawDiscoBall(){
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+const mirrorPaint=Array.from({length:5},(_,i)=>Array.from({length:96},(_,light)=>'hsl('+(35+i*2)+' '+Math.min(58,34+light*.43)+'% '+light+'%)'));
+function drawDiscoBall(t){
   const canvas=$('#star'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const c=canvas.getContext('2d');if(!c)return;
-  const ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);c.scale(ratio,ratio);
+  const ratio=Math.min(window.devicePixelRatio||1,2);const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
+  c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
   const x=w*.51,y=h*.48,r=Math.min(w*.37,h*.34);
   const halo=c.createRadialGradient(x-r*.2,y-r*.05,r*.3,x,y,r*1.7);halo.addColorStop(0,'#c89b4820');halo.addColorStop(1,'#c89b4800');c.fillStyle=halo;c.fillRect(0,0,w,h);
   c.save();c.translate(x,y+r*1.34);c.scale(1,.17);const shadow=c.createRadialGradient(0,0,0,0,0,r*.96);shadow.addColorStop(0,'#00000085');shadow.addColorStop(1,'#00000000');c.fillStyle=shadow;c.beginPath();c.arc(0,0,r*.96,0,Math.PI*2);c.fill();c.restore();
   c.strokeStyle='#c2a16a55';c.lineWidth=.6;c.beginPath();c.moveTo(x,0);c.lineTo(x,y-r-10);c.stroke();
   c.fillStyle='#b29562';c.fillRect(x-r*.065,y-r-8,r*.13,12);
   c.save();c.translate(x,y);c.rotate(-.16);
-  const rows=27,cols=43;
-  const point=(a,b)=>[r*Math.cos(a)*Math.sin(b),r*Math.sin(a)];
-  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-    const a=-Math.PI/2+row*Math.PI/rows,b=-Math.PI/2+col*Math.PI/cols;
-    const ca=a+Math.PI/rows/2,cb=b+Math.PI/cols/2,nx=Math.cos(ca)*Math.sin(cb),ny=Math.sin(ca),nz=Math.cos(ca)*Math.cos(cb);
-    const diffuse=Math.max(0,nx*(-.54)+ny*(-.51)+nz*.67),spec=Math.pow(Math.max(0,nx*(-.32)+ny*(-.27)+nz*.91),26);
-    const noise=((row*19+col*13+row*col*7)%17)/17;
-    const light=Math.min(88,10+diffuse*43+spec*37+noise*8);
-    c.fillStyle='hsl('+(35+noise*8)+' '+(36+diffuse*22)+'% '+light+'%)';c.strokeStyle='#201a1394';c.lineWidth=.48;
-    const corners=[point(a,b),point(a,b+Math.PI/cols),point(a+Math.PI/rows,b+Math.PI/cols),point(a+Math.PI/rows,b)];
-    c.beginPath();corners.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke();
+  const rows=27,cols=43,step=Math.PI/cols,phase=t*2.15,shift=phase%1,offset=Math.floor(phase);
+  const gleam=-.32+.14*Math.sin(t*.84),gy=-.27+.06*Math.sin(t*1.12),gz=Math.sqrt(1-gleam*gleam-gy*gy);
+  const meridians=[];
+  for(let col=-1;col<=cols;col++){
+    const b=Math.max(-Math.PI/2,Math.min(Math.PI/2,(col+shift)*step-Math.PI/2));
+    meridians.push({edge:Math.sin(b),sin:Math.sin(b+step/2),cos:Math.cos(b+step/2)});
+  }
+  c.strokeStyle='#201a1394';c.lineWidth=.48;
+  for(let row=0;row<rows;row++){
+    const a=-Math.PI/2+row*Math.PI/rows,an=a+Math.PI/rows,ca=(a+an)/2;
+    const top=r*Math.sin(a),bottom=r*Math.sin(an),rt=r*Math.cos(a),rb=r*Math.cos(an),lat=Math.cos(ca),ny=Math.sin(ca);
+    for(let k=0;k<=cols;k++){
+      const m=meridians[k],left=m.edge,right=meridians[k+1].edge;
+      if(right-left<.00001)continue;
+      const nx=lat*m.sin,nz=lat*m.cos;
+      const diffuse=Math.max(0,-.54*nx-.51*ny+.67*nz);
+      const spec=Math.pow(Math.max(0,nx*gleam+ny*gy+nz*gz),26);
+      const id=((k-1-offset)%86+86)%86,noise=((row*19+id*13+row*id*7)%17)/17;
+      const flash=Math.pow(Math.max(0,nx*.78+ny*.24+nz*.578),65);
+      const light=Math.min(94,10+diffuse*43+spec*37+noise*8+flash*(15+18*noise));
+      c.fillStyle=mirrorPaint[Math.round(noise*4)][Math.round(light)];
+      c.beginPath();c.moveTo(rt*left,top);c.lineTo(rt*right,top);c.lineTo(rb*right,bottom);c.lineTo(rb*left,bottom);c.closePath();c.fill();c.stroke();
+    }
   }
   const shade=c.createRadialGradient(-r*.36,-r*.4,0,0,0,r*1.12);shade.addColorStop(0,'#ffefc613');shade.addColorStop(.7,'#100d0800');shade.addColorStop(1,'#100d0865');c.fillStyle=shade;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.restore();
   const spark=(sx,sy,size,alpha)=>{c.fillStyle='rgba(255,235,194,'+alpha+')';c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,length=i%2?size*.15:size;c.lineTo(sx+Math.cos(a)*length,sy+Math.sin(a)*length);}c.closePath();c.fill();};
-  spark(x-r*.43,y-r*.55,r*.13,.94);spark(x+r*.75,y+r*.25,r*.06,.8);spark(x-r*1.24,y-r*.5,4,.65);
+  const pulse=.5+.5*Math.cos(t*2.65);
+  spark(x+r*(gleam-.11),y+r*(gy-.28),r*(.065+.065*pulse),.66+.3*pulse);
+  spark(x+r*.75,y+r*.25,r*(.05+.042*(1-pulse)),.8);
+  spark(x-r*1.24,y-r*.5,4,.65);
+  for(let i=0;i<8;i++){
+    const life=Math.pow(Math.max(0,Math.sin(t*1.58+i*2.4)),10);
+    if(life<.01)continue;
+    const lat=Math.sin(i*7.1)*.84,lon=Math.sin(t*.157+i*4.3)*.91;
+    spark(x+r*lon*Math.sqrt(1-lat*lat),y+r*lat,r*.068*life,life*.94);
+  }
   c.strokeStyle='#d7bd8430';c.lineWidth=.6;c.beginPath();c.ellipse(x,y,r*1.26,r*.23,-.27,.1,Math.PI*.82);c.stroke();
 }
-let paintFrame;window.addEventListener('resize',()=>{cancelAnimationFrame(paintFrame);paintFrame=requestAnimationFrame(drawDiscoBall);});
-cards();loadCategories();drawDiscoBall();
+const stage=$('.hero-art'),motionSwitch=$('.motion-switch');
+let still=motionPref.matches,visibleBall=true,elapsed=0,lastPaint=0,paintFrame=0;
+function canRotate(){return !still&&visibleBall&&!document.hidden&&!$('#panel').open}
+function spin(now){
+  if(!canRotate()){paintFrame=0;return;}
+  if(now-lastPaint>=32){
+    if(lastPaint)elapsed+=Math.min(100,now-lastPaint)/1000;
+    lastPaint=now;
+    drawDiscoBall(elapsed);
+  }
+  paintFrame=requestAnimationFrame(spin);
+}
+function syncBall(){
+  cancelAnimationFrame(paintFrame);lastPaint=0;
+  stage.classList.toggle('is-still',still);
+  motionSwitch.setAttribute('aria-label',still?'Включить вращение шара':'Остановить вращение шара');
+  if(visibleBall&&!document.hidden)drawDiscoBall(elapsed);
+  if(canRotate())paintFrame=requestAnimationFrame(spin);
+}
+motionSwitch.onclick=()=>{still=!still;syncBall()};
+motionPref.addEventListener?.('change',()=>{still=motionPref.matches;syncBall()});
+document.addEventListener('visibilitychange',syncBall);
+window.addEventListener('resize',syncBall);
+new MutationObserver(syncBall).observe($('#panel'),{attributes:true,attributeFilter:['open']});
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visibleBall=entry.isIntersecting;syncBall()}).observe(stage);
+cards();loadCategories();syncBall();
 </script>
 </body>
 </html>
-

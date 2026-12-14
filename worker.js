@@ -131,13 +131,17 @@ async function exists(db,code){
 
 const TELEGRAM_LIMIT = 220;
 const VOTING_SITE = SITE + '/gym43/';
-function telegramConfigured(env){
-  return typeof env.TELEGRAM_TOKEN==='string' && /^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_TOKEN)
-    && typeof env.TELEGRAM_KEY==='string' && env.TELEGRAM_KEY.length>=32;
+function telegramConfigError(env){
+  if(typeof env.TELEGRAM_TOKEN!=='string'||!env.TELEGRAM_TOKEN.trim())return 'TELEGRAM_TOKEN не передан в активную версию Worker. Проверь Production и Deploy.';
+  if(!/^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_TOKEN.trim()))return 'TELEGRAM_TOKEN: неверный формат. Вставь только токен от BotFather, включая двоеточие, без ссылки, кавычек и пояснений.';
+  if(typeof env.TELEGRAM_KEY!=='string'||!env.TELEGRAM_KEY.trim())return 'TELEGRAM_KEY не передан в активную версию Worker. Проверь Production и Deploy.';
+  if(env.TELEGRAM_KEY.trim().length<32)return 'TELEGRAM_KEY слишком короткий. Нужен случайный ключ минимум из 32 символов.';
+  return null;
 }
+function telegramConfigured(env){return telegramConfigError(env)===null;}
 async function tgHmac(env,context){
   const enc=new TextEncoder();
-  const key=await crypto.subtle.importKey('raw',enc.encode(env.TELEGRAM_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const key=await crypto.subtle.importKey('raw',enc.encode(env.TELEGRAM_KEY.trim()),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   return new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(context)));
 }
 const hex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
@@ -158,7 +162,7 @@ async function tgEpoch(db){
 async function telegramCall(env,method,data={}){
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000);
   try{
-    const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_TOKEN+'/'+method,{
+    const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_TOKEN.trim()+'/'+method,{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal
     });
     let result;try{result=await response.json();}catch{throw Error('Telegram API unavailable');}
@@ -185,7 +189,7 @@ async function tgSend(env,chatId,text,reply_markup){
   }catch(e){if(e.telegramStatus===403)return;throw e;}
 }
 async function telegramSetup(env,origin){
-  if(!telegramConfigured(env))throw Error('В Settings добавь TELEGRAM_TOKEN и TELEGRAM_KEY (от 32 символов).');
+  const configError=telegramConfigError(env);if(configError)throw Error(configError);
   let groups;
   try{groups=allowedChats(env);}catch{throw Error('TELEGRAM_CHATS: введи до 12 отрицательных ID чатов через запятую.');}
   const me=await telegramCall(env,'getMe');

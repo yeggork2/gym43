@@ -2,6 +2,28 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+if(new URLSearchParams(location.search).get('mini')==='6'){
+  const bridge=document.createElement('script');
+  bridge.src='https://telegram.org/js/telegram-web-app.js?65';
+  bridge.onload=()=>{try{
+    const app=window.Telegram.WebApp;
+    if(!app.initData)return;
+    app.ready();app.expand();
+    if(app.isVersionAtLeast('6.9')){app.setHeaderColor('#141310');app.setBackgroundColor('#141310');}
+    if(app.isVersionAtLeast('7.10'))app.setBottomBarColor('#141310');
+    if(app.isVersionAtLeast('6.1')){
+      const panel=document.querySelector('#panel');
+      if(panel) bindPanel(panel);else document.addEventListener('DOMContentLoaded',()=>bindPanel(document.querySelector('#panel')));
+      function bindPanel(dialog){
+        app.BackButton.onClick(()=>{if(dialog.open)dialog.querySelector('.close').click()});
+        new MutationObserver(()=>dialog.open?app.BackButton.show():app.BackButton.hide()).observe(dialog,{attributes:true,attributeFilter:['open']});
+      }
+    }
+  }catch{}};
+  document.head.append(bridge);
+}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141310">
 <meta name="application-version" content="awards-2026-v4">
@@ -331,6 +353,12 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 @keyframes pick{40%{transform:translateX(4px)}}
 @keyframes pop-mark{0%{transform:scale(.85)}48%{transform:scale(1.23)}100%{transform:none}}
 @keyframes button-light{40%{box-shadow:0 0 0 4px #b38d4938,0 6px 18px #956b2c33}}
+body.tg-mini :is(.code-label,#voterCode,#logout,#modalLogin){display:none!important}
+body.tg-mini .code-form{display:flex}
+body.tg-mini .ticket-form-wrap{min-width:0}
+body.tg-mini .code-form .btn{width:auto}
+body.tg-mini .access.is-connected .ticket-hint{display:none}
+body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
@@ -375,7 +403,7 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 <section class="awards" id="awards" aria-labelledby="awardsTitle">
 <div class="section-head"><div><div class="eyebrow">Номинации премии</div><h2 id="awardsTitle">Главные роли.<br><em>Твой выбор.</em></h2></div><p class="section-caption">За каждым именем своя история.<br>Выбери тех, кто сделал этот год ярче.</p></div>
 <div class="access" id="access">
-<div class="ticket-intro"><span class="ticket-icon"><svg class="icon" aria-hidden="true"><use id="ticketIcon" href="#i-key"/></svg></span><div><div class="ticket-kicker" id="ticketKicker">Твой личный билет</div><h3 class="ticket-title" id="ticketTitle">Пропуск к голосованию</h3><p class="ticket-hint" id="ticketHint">Введи код из Telegram-бота или открой свою личную ссылку.</p></div></div>
+<div class="ticket-intro"><span class="ticket-icon"><svg class="icon" aria-hidden="true"><use id="ticketIcon" href="#i-key"/></svg></span><div><div class="ticket-kicker" id="ticketKicker">Твой личный билет</div><h3 class="ticket-title" id="ticketTitle">Пропуск к голосованию</h3><p class="ticket-hint" id="ticketHint">Введи код из бота по команде /code или открой премию в Telegram.</p></div></div>
 <div class="ticket-form-wrap"><label class="code-label" for="voterCode">Код из Telegram</label><form class="code-form" id="codeForm"><input class="code" id="voterCode" placeholder="XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="accessMsg" required><button class="btn btn-dark" id="connect" type="submit" disabled>Войти</button><button type="button" id="logout" hidden>Сменить код</button></form><p id="accessMsg" class="access-message" role="status" aria-live="polite">Подключаемся к голосованию…</p><button class="retry-load" id="retryLoad" type="button" hidden>Попробовать ещё раз</button></div>
 </div>
 <div class="selection-toolbar"><div class="filters" role="group" aria-label="Показать номинации"><button class="filter" type="button" data-filter="all" aria-pressed="true">Все</button><button class="filter" type="button" data-filter="10" aria-pressed="false">10-е классы</button><button class="filter" type="button" data-filter="11" aria-pressed="false">11-е классы</button><button class="filter" type="button" data-filter="common" aria-pressed="false">Общие</button></div><div class="selection-progress"><span id="progress">0 из 6 голосов принято</span><div class="progress-line" id="progressTrack" role="progressbar" aria-label="Прогресс голосования" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div class="progress-fill"></div></div></div></div>
@@ -384,7 +412,7 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 </section>
 <section class="how" id="rules" aria-labelledby="rulesTitle">
 <div class="how-intro"><div class="eyebrow">Всё просто</div><h2 class="how-title" id="rulesTitle">Три шага.<br>И ты в игре.</h2><p>Ты выбираешь. Мы считаем голоса. Имена победителей узнаем на новогодней дискотеке.</p></div>
-<div><ol class="steps"><li class="step"><span class="step-number">01</span><div><h3>Забери свой код в боте</h3><p>Открой приглашение из школьного чата. Бот выдаст личный код и ссылку для входа.</p></div></li><li class="step"><span class="step-number">02</span><div><h3>Выбери своих фаворитов</h3><p>В каждой номинации можно отдать один голос. После отправки изменить выбор нельзя.</p></div></li><li class="step"><span class="step-number">03</span><div><h3>Встречаемся на премии</h3><p><time datetime="2026-12-25">25 декабря</time> объявим победителей и отметим этот год вместе.</p></div></li></ol><p class="privacy-note">На сайте не нужно вводить имя или телефон. Использованные коды и общие счётчики голосов хранятся отдельно, без записи о том, за кого проголосовал конкретный код.</p></div>
+<div><ol class="steps"><li class="step"><span class="step-number">01</span><div><h3>Открой свой билет</h3><p>Перейди по приглашению из школьного чата и нажми «Открыть премию». В Telegram билет подключится сам. Для входа в браузере отправь боту /code.</p></div></li><li class="step"><span class="step-number">02</span><div><h3>Выбери своих фаворитов</h3><p>В каждой номинации можно отдать один голос. После отправки изменить выбор нельзя.</p></div></li><li class="step"><span class="step-number">03</span><div><h3>Встречаемся на премии</h3><p><time datetime="2026-12-25">25 декабря</time> объявим победителей и отметим этот год вместе.</p></div></li></ol><p class="privacy-note">На сайте не нужно вводить имя или телефон. Использованные коды и общие счётчики голосов хранятся отдельно, без записи о том, за кого проголосовал конкретный код.</p></div>
 </section>
 <section class="finale" aria-labelledby="finaleTitle"><h2 id="finaleTitle">Увидимся<br><em>25 декабря.</em></h2><div class="finale-mark" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg><span>ГИМНАЗИЯ № 43</span><small>2026</small></div></section>
 </main>
@@ -398,6 +426,14 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
+const miniData=new URLSearchParams(location.search).get('mini')==='6'?(new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||window.Telegram?.WebApp?.initData||''):'';
+if(miniData){
+  document.body.classList.add('tg-mini');
+  $('#ticketTitle').textContent='Билет в Telegram';
+  $('#ticketHint').textContent='Проверяем приглашение…';
+  $('#connect').textContent='Проверить билет';
+  $('#voterCode').required=false;
+}
 const api='https://gym43-voting.haw-byways-4v.workers.dev';
 const EDITION='dec25-live-v1';
 // Only the category layout is bundled here. All names come from the server.
@@ -528,7 +564,7 @@ function openCategory(i){
   $('#panel').classList.toggle('is-preview',!voterCode);
   $('#modalLogin').hidden=!!voterCode;$('#submit').hidden=!voterCode;$('#refreshBallot').hidden=true;
   $('#submit').textContent=i in ballot?'Голос уже принят':'Отдать голос';
-  voteMessage(!voterCode?'Для голосования введи личный код из Telegram-бота.':i in ballot?'В этой номинации твой голос уже учтён.':!votingOpen?'Голосование сейчас закрыто.':'',i in ballot?'success':'neutral');
+  voteMessage(!voterCode?(miniData?'Для голосования нужен билет из школьного чата.':'Для голосования введи личный код из Telegram-бота.'):i in ballot?'В этой номинации твой голос уже учтён.':!votingOpen?'Голосование сейчас закрыто.':'',i in ballot?'success':'neutral');
   $('#nextCategory').hidden=!(i in ballot)||nextAvailable()<0||!votingOpen;
   updateSubmit();
   if(!$('#panel').open){$('#panel').showModal();document.documentElement.classList.add('dialog-open');}
@@ -541,7 +577,7 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
   document.querySelectorAll('[data-group]').forEach(group=>group.hidden=filter!=='all'&&group.dataset.group!==filter);
   if(!motionPref.matches)document.querySelectorAll('[data-group]:not([hidden]) .card').forEach((el,k)=>el.animate?.([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:320,delay:35*k,fill:'backwards',easing:'ease-out'}));
 }));
-$('#choices').addEventListener('change',updateSubmit);
+$('#choices').addEventListener('change',()=>{updateSubmit();if(miniData)try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged()}catch{}});
 $('#panel').addEventListener('cancel',e=>{if(pending)e.preventDefault();});
 $('#panel').addEventListener('close',()=>{
   document.documentElement.classList.remove('dialog-open');
@@ -557,6 +593,9 @@ $('#panel').addEventListener('click',e=>{if(e.target!==$('#panel')||pending)retu
 $('#nextCategory').onclick=()=>{const i=nextAvailable();if(i>=0)openCategory(i);};
 $('#continueVoting').onclick=()=>{if(pending||!ready||!votingOpen)return;const i=data.findIndex((item,index)=>item[2].length&&!(index in ballot));if(i>=0)openCategory(i);};
 async function request(path,body){
+  if(miniData && body && (path==='/api/status'||path==='/api/vote')){
+    body={...body,initData:miniData};delete body.code;
+  }
   const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
   try{
@@ -568,22 +607,22 @@ async function request(path,body){
 function applyStatus(result){
   ballot={};for(const i of result.used)if(Number.isInteger(i)&&i>=0&&i<data.length&&data[i][2].length)ballot[i]=true;
   votingOpen=result.open===true;$('#grid').inert=false;$('#access').classList.add('is-connected');
-  $('#ticketIcon').setAttribute('href','#i-check');$('#ticketKicker').textContent='Билет активирован';$('#ticketTitle').textContent='Твой код принят';
+  $('#ticketIcon').setAttribute('href','#i-check');$('#ticketKicker').textContent='Билет активирован';$('#ticketTitle').textContent=miniData?'Ты в списке гостей':'Твой код принят';
   $('#ticketHint').textContent=votingOpen?'Всё готово. Выбирай своих фаворитов в номинациях ниже.':'Билет на месте. Голосовать можно будет после открытия.';
   accessMessage(votingOpen?'Можно голосовать. Выбирай номинацию ниже.':'Голосование закрыто. Нажми «Обновить статус», когда оно откроется.',votingOpen?'success':'neutral');
   $('#connect').textContent='Обновить статус';$('#logout').hidden=false;$('#voterCode').disabled=true;cards();
 }
-$('#codeForm').onsubmit=e=>{e.preventDefault();checkCode(voterCode||$('#voterCode').value.trim());};
+$('#codeForm').onsubmit=e=>{e.preventDefault();checkCode(miniData?'telegram':voterCode||$('#voterCode').value.trim());};
 async function checkCode(code,fromLink=false){
   if(!ready||pending||!code)return;
   pending=true;$('#connect').disabled=true;$('#logout').disabled=true;
-  accessMessage('Проверяем твой код…');
+  accessMessage(miniData?'Проверяем билет…':'Проверяем твой код…');
   try{
     const {response,result}=await request('/api/status',{code});
     if(!response.ok)throw Error(result.error||'Код не принят.');
     if(result.edition!==EDITION||result.revision!==catalogRevision){markCatalogueChanged();throw Error('Список участников обновился. Нажми «Попробовать ещё раз».');}
     if(!Array.isArray(result.used)||typeof result.open!=='boolean')throw Error('Не удалось проверить код. Попробуй ещё раз.');
-    voterCode=code;rememberCode(code);applyStatus(result);clearCodeFragment();
+    voterCode=code;if(!miniData)rememberCode(code);applyStatus(result);clearCodeFragment();
     if(fromLink)$('#awards').scrollIntoView({block:'start'});
   }catch(e){accessMessage(e.name==='AbortError'?'Сервер не отвечает. Попробуй ещё раз.':e.message||'Не удалось подключиться.','error');}
   finally{pending=false;$('#connect').disabled=!ready;$('#logout').disabled=false;}
@@ -592,7 +631,7 @@ $('#logout').onclick=()=>{
   if(pending)return;
   voterCode='';pendingLinkCode='';rememberCode('');clearCodeFragment();votingOpen=false;ballot={};$('#voterCode').disabled=false;$('#voterCode').value='';
   $('#connect').textContent='Войти';$('#logout').hidden=true;$('#grid').inert=!ready;$('#access').classList.remove('is-connected');
-  $('#ticketIcon').setAttribute('href','#i-key');$('#ticketKicker').textContent='Твой личный билет';$('#ticketTitle').textContent='Пропуск к голосованию';$('#ticketHint').textContent='Введи код из Telegram-бота или открой свою личную ссылку.';
+  $('#ticketIcon').setAttribute('href','#i-key');$('#ticketKicker').textContent='Твой личный билет';$('#ticketTitle').textContent='Пропуск к голосованию';$('#ticketHint').textContent='Введи код из бота по команде /code или открой премию в Telegram.';
   accessMessage('Введи личный код из Telegram-бота.');cards();
   if($('#panel').open){focusCodeOnClose=true;$('#panel').close();}else $('#voterCode').focus();
 };
@@ -638,6 +677,10 @@ async function loadCategories(){
     if(health.result.edition!==EDITION)throw Error('Голосование обновилось. Перезагрузи страницу.');
     data=catalogue;catalogRevision=snapshot.result.revision;ready=true;$('#grid').inert=false;cards();
     accessMessage('Можно посмотреть участников. Для голосования введи код из бота.');$('#connect').disabled=false;
+    if(miniData){
+      $('#ticketHint').textContent='Доступ по школьному приглашению.';
+      await checkCode('telegram');return;
+    }
     const incoming=pendingLinkCode||voterCode||rememberedCode(),fromLink=!!pendingLinkCode;pendingLinkCode='';
     if(incoming){$('#voterCode').value=incoming.slice(0,24);await checkCode($('#voterCode').value.trim(),fromLink);}
   }catch(e){accessMessage(e.name==='AbortError'?'Сервер не отвечает. Попробуй ещё раз.':e.message||'Не удалось подключиться.','error');$('#retryLoad').hidden=false;}

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141310">
-<meta name="application-version" content="awards-2026-v2.1">
-<meta name="description" content="Новогодняя премия гимназии № 43. Выбирай своих фаворитов в 9 номинациях. Встречаемся 25 декабря 2026 года.">
+<meta name="application-version" content="awards-2026-v3">
+<meta name="description" content="Новогодняя премия гимназии № 43. Выбирай своих фаворитов в 8 номинациях. Встречаемся 25 декабря 2026 года.">
 <title>Твои герои · Новогодняя премия гимназии № 43</title>
 <style>
 :root{--bg:#141310;--panel:#1d1b17;--ink:#f4efe5;--muted:#aaa59a;--line:#ffffff1a;--accent:#f3a166;--cream:#f1e8d8;--green:#a9c5a5;--serif:Georgia,'Times New Roman',serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
@@ -105,8 +105,8 @@ button{color:inherit}
 .selection-progress{display:flex;align-items:center;gap:15px;font-size:11px;color:#b3a999;white-space:nowrap}
 .progress-line{height:3px;width:80px;background:#ffffff14;border-radius:4px;overflow:hidden}
 .progress-fill{height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .35s}
-.test-note{display:flex;align-items:center;gap:8px;color:#9a8d78;font-size:11px;border-top:1px solid var(--line);padding:14px 0 0;margin:0}
-.test-note .icon{width:14px;height:14px}
+
+
 .nomination-groups{margin-top:10px}
 .nomination-groups[inert] .card{opacity:.72}
 .category-group{margin-top:30px}
@@ -114,22 +114,23 @@ button{color:inherit}
 .group-heading h3{margin:0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:#d9c9b0}
 .group-heading h3::before{content:"";width:5px;height:5px;border:1px solid #bca27b;transform:rotate(45deg)}
 .group-heading p{margin:0;color:#777166;font-size:11px}
-.group-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .card{--tone:#d9bc85;position:relative;text-align:left;overflow:hidden;min-height:250px;padding:25px 24px 19px;border:1px solid #ffffff13;border-radius:13px;background:radial-gradient(ellipse at 90% 6%,#6e563515,transparent 72%),#1c1a16;transition:transform .23s,border-color .23s,background .23s;display:flex;flex-direction:column;isolation:isolate}
 .card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 90% 0%,#b58a3d19,transparent 64%);opacity:0;transition:opacity .25s}
-.card:hover{transform:translateY(-4px);border-color:#b195625e}
-.card:hover::before{opacity:1}
+.card:hover:not(:disabled){transform:translateY(-4px);border-color:#b195625e}
+.card:hover:not(:disabled)::before{opacity:1}
 .card-top{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.12em;color:#817767}
 .card-number{font-variant-numeric:tabular-nums}
 .card-type{color:#a69274;letter-spacing:.15em}
 .card-symbol{position:absolute;width:63px;height:63px;top:53px;right:23px;color:var(--tone);opacity:.77;transition:transform .3s}
 .card-symbol .icon{width:100%;height:100%;stroke-width:.8}
-.card:hover .card-symbol{transform:translateY(-3px) rotate(4deg)}
+.card:hover:not(:disabled) .card-symbol{transform:translateY(-3px) rotate(4deg)}
 .card-title{display:flex;flex-direction:column;font:400 29px/1.08 var(--serif);letter-spacing:-.025em;margin:54px 0 19px;max-width:75%;min-height:57px}
 .card-title small{display:block;font:400 12px/1.6 var(--sans);letter-spacing:0;color:#958a7a;margin-top:7px}
 .card-footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:14px;border-top:1px solid #ffffff0e;font-size:11px;color:#b4a58c}
 .card-arrow{width:25px;height:25px;border:1px solid #8e765336;border-radius:50%;display:grid;place-items:center;color:#dac195}
 .card-arrow .icon{width:13px;height:13px}
+.card.is-pending{border-style:dashed;cursor:default}.card.is-pending .card-symbol{opacity:.35}.card.is-pending .card-type,.card.is-pending .card-footer{color:#8f877a}
 .card.is-done{border-color:#96b18e40;background:radial-gradient(ellipse at 90% 0%,#5a765a1d,transparent 65%),#1b1d17}
 .card.is-done .card-footer,.card.is-done .card-arrow{color:#afc5a4}
 .card.is-done .card-type{color:#a0b995}
@@ -184,7 +185,7 @@ body.has-session .site-footer{padding-bottom:118px}
 #nextCategory{margin-top:10px;background:transparent;border-color:#cdbb9c;color:#675337}
 @media(min-width:1450px){.hero-art{margin-right:-45px}.hero h1{font-size:111px}}
 @media(max-width:1050px){.shell{width:calc(100% - 56px)}.hero h1{font-size:clamp(60px,8.5vw,88px)}.hero{min-height:545px}.hero-art{height:505px;margin-right:-15px}.hero-copy{padding:60px 0}.date-seal{right:4px;bottom:40px;padding:12px}.date-seal strong{font-size:35px}.date-seal span{font-size:8px}.art-caption{left:18px;bottom:34px}.access{gap:25px;padding:27px}.ticket-form-wrap{padding-left:25px}.ticket-intro{gap:14px}.ticket-icon{width:40px;height:40px}.ticket-title{font-size:17px}.code-form .btn{padding-inline:13px}.card{padding:21px 20px 17px}.card-title{font-size:26px}.card-symbol{width:55px;height:55px;right:20px}.how{gap:40px}}
-@media(max-width:760px){.shell{width:calc(100% - 40px)}.site-header{height:77px}.brand-mark{width:35px;height:39px;font-size:21px}.brand{gap:9px}.brand-text{font-size:10px}.brand-text small{font-size:8px}.site-nav{gap:18px;font-size:11px}.header-date{display:none}.hero{grid-template-columns:1fr;min-height:auto}.hero-copy{padding:45px 0 0}.eyebrow{font-size:9px;letter-spacing:.14em}.hero h1{font-size:clamp(57px,10.8vw,82px);margin:26px 0 20px}.hero-description{max-width:350px;font-size:14px}.hero-actions{margin-top:24px;gap:20px}.hero-aside{font-size:10px}.hero-art{height:310px;width:min(400px,100%);margin:-8px 0 -7px auto}.art-caption{left:18px;bottom:39px;font-size:8px}.date-seal{right:10px;bottom:26px;padding:12px 16px}.date-seal strong{font-size:35px}.glint{right:18%;top:20%}.edition-strip{font-size:8px;letter-spacing:.11em;padding:18px 0;gap:8px}.edition-strip .icon{width:10px;height:10px}.strip-optional{display:none}.awards{padding:48px 0 48px;scroll-margin-top:20px}.section-head{margin-bottom:25px;align-items:center}.section-head h2{font-size:43px}.section-head .eyebrow{font-size:8px;margin-bottom:13px}.section-caption{font-size:11px;max-width:165px}.access{grid-template-columns:1fr;gap:20px;padding:25px 24px}.ticket-intro{gap:16px}.ticket-icon{width:43px;height:43px}.ticket-title{font-size:19px}.ticket-hint{max-width:100%;font-size:12px}.ticket-form-wrap{border-left:0;border-top:1px dashed #b6a486;padding-left:0;padding-top:18px}.access::before,.access::after{top:calc(50% - 15px)}.code-form{gap:9px}.code-form .btn{padding-inline:17px}.code{width:160px}.selection-toolbar{align-items:flex-start;flex-direction:column;gap:17px;padding:24px 0 18px}.filters{gap:3px;flex-wrap:nowrap;width:100%}.filter{padding:8px 13px;flex:1;font-size:11px;white-space:nowrap}.selection-progress{justify-content:space-between;width:100%;font-size:11px}.selection-progress .progress-line{width:130px}.test-note{font-size:10px;padding-top:13px}.category-group{margin-top:27px}.group-heading{margin-bottom:13px}.group-heading h3{font-size:12px}.group-heading p{font-size:9px;max-width:140px;text-align:right}.group-grid{grid-template-columns:1fr;gap:10px}.card{display:grid;grid-template-columns:53px 1fr;column-gap:18px;min-height:125px;padding:23px 49px 20px 21px;border-radius:12px;align-items:center}.card-top{display:none}.card-symbol{position:static;width:51px;height:51px;grid-column:1;grid-row:1/3;align-self:center;opacity:.85}.card-title{margin:0;max-width:100%;min-height:0;font-size:25px;grid-column:2;grid-row:1;align-self:end}.card-title small{font-size:10px;margin-top:5px;line-height:1.3}.card-footer{padding:6px 0 0;border:0;font-size:10px;grid-column:2;grid-row:2;align-self:start;margin:0}.card-arrow{position:absolute;right:17px;top:calc(50% - 13px)}.card:hover{transform:translateY(-2px)}.how{grid-template-columns:1fr;padding:40px 0;gap:28px}.how-title{font-size:38px;max-width:100%}.how-intro p{max-width:100%}.how-intro .eyebrow{margin-bottom:13px}.step p{max-width:100%}.privacy-note{margin-top:20px}.site-footer{font-size:9px;padding:25px 0;align-items:flex-start;gap:15px}.site-footer>span{max-width:130px;text-align:right}.ballot-dialog{padding:29px 23px}.ballot-dialog h2{font-size:31px}.ballot-dialog .close{top:15px;right:15px}.modal-description{font-size:12px}.vote-dock{gap:14px;padding:12px 12px 12px 17px}.dock-label{font-size:10px}.vote-dock .btn{font-size:11px;padding-inline:13px}.vote-dock .icon{width:16px;height:16px}}
+@media(max-width:760px){.shell{width:calc(100% - 40px)}.site-header{height:77px}.brand-mark{width:35px;height:39px;font-size:21px}.brand{gap:9px}.brand-text{font-size:10px}.brand-text small{font-size:8px}.site-nav{gap:18px;font-size:11px}.header-date{display:none}.hero{grid-template-columns:1fr;min-height:auto}.hero-copy{padding:45px 0 0}.eyebrow{font-size:9px;letter-spacing:.14em}.hero h1{font-size:clamp(57px,10.8vw,82px);margin:26px 0 20px}.hero-description{max-width:350px;font-size:14px}.hero-actions{margin-top:24px;gap:20px}.hero-aside{font-size:10px}.hero-art{height:310px;width:min(400px,100%);margin:-8px 0 -7px auto}.art-caption{left:18px;bottom:39px;font-size:8px}.date-seal{right:10px;bottom:26px;padding:12px 16px}.date-seal strong{font-size:35px}.glint{right:18%;top:20%}.edition-strip{font-size:8px;letter-spacing:.11em;padding:18px 0;gap:8px}.edition-strip .icon{width:10px;height:10px}.strip-optional{display:none}.awards{padding:48px 0 48px;scroll-margin-top:20px}.section-head{margin-bottom:25px;align-items:center}.section-head h2{font-size:43px}.section-head .eyebrow{font-size:8px;margin-bottom:13px}.section-caption{font-size:11px;max-width:165px}.access{grid-template-columns:1fr;gap:20px;padding:25px 24px}.ticket-intro{gap:16px}.ticket-icon{width:43px;height:43px}.ticket-title{font-size:19px}.ticket-hint{max-width:100%;font-size:12px}.ticket-form-wrap{border-left:0;border-top:1px dashed #b6a486;padding-left:0;padding-top:18px}.access::before,.access::after{top:calc(50% - 15px)}.code-form{gap:9px}.code-form .btn{padding-inline:17px}.code{width:160px}.selection-toolbar{align-items:flex-start;flex-direction:column;gap:17px;padding:24px 0 18px}.filters{gap:3px;flex-wrap:nowrap;width:100%}.filter{padding:8px 13px;flex:1;font-size:11px;white-space:nowrap}.selection-progress{justify-content:space-between;width:100%;font-size:11px}.selection-progress .progress-line{width:130px}.category-group{margin-top:27px}.group-heading{margin-bottom:13px}.group-heading h3{font-size:12px}.group-heading p{font-size:9px;max-width:140px;text-align:right}.group-grid{grid-template-columns:1fr;gap:10px}.card{display:grid;grid-template-columns:53px 1fr;column-gap:18px;min-height:125px;padding:23px 49px 20px 21px;border-radius:12px;align-items:center}.card-top{display:none}.card-symbol{position:static;width:51px;height:51px;grid-column:1;grid-row:1/3;align-self:center;opacity:.85}.card-title{margin:0;max-width:100%;min-height:0;font-size:25px;grid-column:2;grid-row:1;align-self:end}.card-title small{font-size:10px;margin-top:5px;line-height:1.3}.card-footer{padding:6px 0 0;border:0;font-size:10px;grid-column:2;grid-row:2;align-self:start;margin:0}.card-arrow{position:absolute;right:17px;top:calc(50% - 13px)}.card:hover:not(:disabled){transform:translateY(-2px)}.how{grid-template-columns:1fr;padding:40px 0;gap:28px}.how-title{font-size:38px;max-width:100%}.how-intro p{max-width:100%}.how-intro .eyebrow{margin-bottom:13px}.step p{max-width:100%}.privacy-note{margin-top:20px}.site-footer{font-size:9px;padding:25px 0;align-items:flex-start;gap:15px}.site-footer>span{max-width:130px;text-align:right}.ballot-dialog{padding:29px 23px}.ballot-dialog h2{font-size:31px}.ballot-dialog .close{top:15px;right:15px}.modal-description{font-size:12px}.vote-dock{gap:14px;padding:12px 12px 12px 17px}.dock-label{font-size:10px}.vote-dock .btn{font-size:11px;padding-inline:13px}.vote-dock .icon{width:16px;height:16px}}
 @media(max-width:420px){.site-nav{gap:14px}.site-nav a:last-child{display:none}.hero h1{font-size:clamp(50px,14.4vw,60px)}.hero-actions{gap:17px}.hero-actions .btn{padding-inline:19px;font-size:12px}.hero-description{max-width:310px;font-size:13px}.hero-art{height:278px;margin-top:-3px}.edition-strip{font-size:7px;letter-spacing:.09em}.section-caption{display:none}.section-head h2{font-size:42px}.access{padding:23px 20px}.ticket-title{font-size:17px}.ticket-hint{font-size:11px}.code{font-size:12px;letter-spacing:.03em;min-width:110px;padding-inline:11px}.code-form .btn{font-size:11px;padding-inline:13px}.filter{padding-inline:10px}.card{column-gap:15px}.card-title{font-size:23px}.card-footer{font-size:9px}.group-heading p{max-width:130px}.ballot-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;border-radius:20px 20px 0 0;border-bottom:0;max-height:92dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}.choice{padding:12px;gap:10px}.choice-name{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.ballot-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;border-radius:20px 20px 0 0;border-bottom:0;max-height:92dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
@@ -215,7 +216,7 @@ body.has-session .site-footer{padding-bottom:118px}
 <section class="hero" aria-labelledby="heroTitle">
 <div class="hero-copy"><div class="eyebrow">Вечер, который запомнится</div><h1 id="heroTitle">Этот вечер.<br><em>Твои герои.</em></h1>
 <p class="hero-description">Самые яркие, самые стильные, самые свои. Выбирай тех, кому достанутся награды на новогодней дискотеке.</p>
-<div class="hero-actions"><a class="btn btn-accent" href="#awards">К голосованию <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-aside"><strong>9 номинаций</strong><br>Твой голос решает</span></div></div>
+<div class="hero-actions"><a class="btn btn-accent" href="#awards">К голосованию <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-aside"><strong>8 номинаций</strong><br>Твой голос решает</span></div></div>
 <div class="hero-art" aria-hidden="true"><canvas id="star"></canvas><span class="glint"></span><span class="glint second"></span><span class="art-caption">GYMNASIUM 43 / AWARDS 2026</span><div class="date-seal"><strong>25</strong><span>декабря<br>2026</span></div></div>
 </section>
 <div class="edition-strip"><span>10-е и 11-е классы</span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span class="strip-highlight">Твои люди. Твой выбор.</span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>25 декабря · Омск</span></div>
@@ -225,19 +226,18 @@ body.has-session .site-footer{padding-bottom:118px}
 <div class="ticket-intro"><span class="ticket-icon"><svg class="icon" aria-hidden="true"><use id="ticketIcon" href="#i-key"/></svg></span><div><div class="ticket-kicker" id="ticketKicker">Твой личный билет</div><h3 class="ticket-title" id="ticketTitle">Пропуск к голосованию</h3><p class="ticket-hint" id="ticketHint">Введи код из Telegram-бота или открой свою личную ссылку.</p></div></div>
 <div class="ticket-form-wrap"><label class="code-label" for="voterCode">Код из Telegram</label><form class="code-form" id="codeForm"><input class="code" id="voterCode" placeholder="XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="accessMsg" required><button class="btn btn-dark" id="connect" type="submit" disabled>Войти</button><button type="button" id="logout" hidden>Сменить код</button></form><p id="accessMsg" class="access-message" role="status" aria-live="polite">Подключаемся к голосованию…</p><button class="retry-load" id="retryLoad" type="button" hidden>Попробовать ещё раз</button></div>
 </div>
-<div class="selection-toolbar"><div class="filters" role="group" aria-label="Показать номинации"><button class="filter" type="button" data-filter="all" aria-pressed="true">Все</button><button class="filter" type="button" data-filter="10" aria-pressed="false">10-е классы</button><button class="filter" type="button" data-filter="11" aria-pressed="false">11-е классы</button><button class="filter" type="button" data-filter="common" aria-pressed="false">Общие</button></div><div class="selection-progress"><span id="progress">0 из 9 голосов принято</span><div class="progress-line" id="progressTrack" role="progressbar" aria-label="Прогресс голосования" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><div class="progress-fill"></div></div></div></div>
-<p class="test-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Пока здесь тестовый список участников.</p>
+<div class="selection-toolbar"><div class="filters" role="group" aria-label="Показать номинации"><button class="filter" type="button" data-filter="all" aria-pressed="true">Все</button><button class="filter" type="button" data-filter="10" aria-pressed="false">10-е классы</button><button class="filter" type="button" data-filter="11" aria-pressed="false">11-е классы</button><button class="filter" type="button" data-filter="common" aria-pressed="false">Общие</button></div><div class="selection-progress"><span id="progress">0 из 6 голосов принято</span><div class="progress-line" id="progressTrack" role="progressbar" aria-label="Прогресс голосования" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div class="progress-fill"></div></div></div></div>
 <div class="nomination-groups" id="grid" inert></div>
 <div class="all-complete" id="completed" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Все голоса приняты. Спасибо!</strong><p>Теперь ждём главный вечер. Увидимся на премии.</p></div></div>
 </section>
 <section class="how" id="rules" aria-labelledby="rulesTitle">
-<div class="how-intro"><div class="eyebrow">Всё просто</div><h2 class="how-title" id="rulesTitle">Три шага.<br>Девять решений.</h2><p>Ты выбираешь. Мы считаем голоса. Имена победителей узнаем на новогодней дискотеке.</p></div>
+<div class="how-intro"><div class="eyebrow">Всё просто</div><h2 class="how-title" id="rulesTitle">Три шага.<br>Восемь решений.</h2><p>Ты выбираешь. Мы считаем голоса. Имена победителей узнаем на новогодней дискотеке.</p></div>
 <div><ol class="steps"><li class="step"><span class="step-number">01</span><div><h3>Забери свой код в боте</h3><p>Открой приглашение из школьного чата. Бот выдаст личный код и ссылку для входа.</p></div></li><li class="step"><span class="step-number">02</span><div><h3>Выбери своих фаворитов</h3><p>В каждой номинации можно отдать один голос. После отправки изменить выбор нельзя.</p></div></li><li class="step"><span class="step-number">03</span><div><h3>Встречаемся на премии</h3><p><time datetime="2026-12-25">25 декабря</time> объявим победителей и отметим этот год вместе.</p></div></li></ol><p class="privacy-note">На сайте не нужно вводить имя или телефон. Использованные коды и общие счётчики голосов хранятся отдельно, без записи о том, за кого проголосовал конкретный код.</p></div>
 </section>
 </main>
 <footer class="site-footer"><span class="footer-signature"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>ГИМНАЗИЯ № 43 · 2026</span><span>Этот вечер принадлежит вам.</span></footer>
 </div>
-<div class="vote-dock" id="voteDock" hidden><div class="dock-info"><div class="dock-label" id="dockProgress">Твой голос · 0 из 9</div><div class="progress-line"><div class="progress-fill" id="dockFill"></div></div></div><button class="btn btn-accent" type="button" id="continueVoting">Продолжить <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+<div class="vote-dock" id="voteDock" hidden><div class="dock-info"><div class="dock-label" id="dockProgress">Твой голос · 0 из 6</div><div class="progress-line"><div class="progress-fill" id="dockFill"></div></div></div><button class="btn btn-accent" type="button" id="continueVoting">Продолжить <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
 <dialog class="ballot-dialog" aria-labelledby="title" aria-describedby="desc" id="panel">
 <button type="button" class="close" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><div class="modal-eyebrow" id="modalEyebrow">Твой выбор</div><h2 id="title" tabindex="-1"></h2><p class="modal-description" id="desc"></p>
 <form id="form"><div class="choices" id="choices" role="radiogroup" aria-labelledby="title"></div><p class="ballot-note">Один голос в этой номинации. После отправки изменить выбор нельзя.</p><button class="btn btn-dark" type="submit" id="submit" disabled>Отдать голос</button><p class="vote-message" role="status" aria-live="polite" id="msg"></p><button class="btn" type="button" id="nextCategory" hidden>Следующая номинация</button></form>
@@ -246,11 +246,11 @@ body.has-session .site-footer{padding-bottom:118px}
 'use strict';
 const $=s=>document.querySelector(s);
 const api='https://gym43-voting.haw-byways-4v.workers.dev';
-const EDITION='dec25-v2';
-const CATEGORIES=[["Король 10-го класса","Кого из десятиклассников ты видишь с короной?",["Миша К.","Даня А.","Артём В."]],["Королева 10-го класса","Кому из десятиклассниц достанется корона?",["Лера Б.","Вика С.","Аня М."]],["Пара года 10-го класса","Кого из десятиклассников выбираешь парой года?",["Лера и Миша","Вика и Даня","Аня и Артём"]],["Король 11-го класса","Кого из одиннадцатиклассников ты видишь с короной?",["Матвей С.","Глеб Н.","Ваня Р."]],["Королева 11-го класса","Кому из одиннадцатиклассниц достанется корона?",["Даша К.","Арина М.","Соня В."]],["Пара года 11-го класса","Кого из одиннадцатиклассников выбираешь парой года?",["Даша и Матвей","Арина и Глеб","Соня и Ваня"]],["Душа компании","Кто умеет собрать всех вместе и поднять настроение?",["Миша К. · 10 класс","Соня В. · 11 класс","Лера Б. · 10 класс"]],["Дуэт года","Кто лучше всех выступает вместе?",["Аня и Вика · 10 класс","Глеб и Ваня · 11 класс","Лера и Соня · 10 и 11 классы"]],["Икона стиля","Чей стиль ты узнаешь с первого взгляда?",["Артём В. · 10 класс","Даша К. · 11 класс","Матвей С. · 11 класс"]]];
-const GROUPS=[{key:'10',name:'10-е классы',caption:'Новые лица. Свои звёзды.'},{key:'11',name:'11-е классы',caption:'Год, который останется с вами.'},{key:'common',name:'Общие номинации',caption:'Среди 10-х и 11-х классов.'}];
-const SYMBOLS=['crown','queen','heart','crown','queen','heart','party','duo','style'];
-const TONES=['#d9bc85','#d9c9a9','#c9917a','#d9bc85','#d9c9a9','#c9917a','#d4b68c','#b6c5b6','#dfb884'];
+const EDITION='dec25-live-v1';
+const CATEGORIES=[["Король 10-го класса","Кого из десятиклассников ты видишь с короной?",["Константин Курбатов","Гоша Резник","Максим Лунин","Александр Ротарь","Даниил Ефимов"]],["Королева 10-го класса","Кому из десятиклассниц достанется корона?",["София Крючкова","Александра Федотовская","Агата Майстришин","Валерия Сербиновская"]],["Король 11-го класса","Кого из одиннадцатиклассников ты видишь с короной?",[]],["Королева 11-го класса","Кому из одиннадцатиклассниц достанется корона?",[]],["Пара года","Кого выбираешь парой года среди 10-х и 11-х классов?",["Максим Лунин и Алиса Коновалова","Слава Гаманов и Ксения Бочкова","Лиза Долгая и Константин Курбатов","Владимир Горин и Лиза Коротчик","Артем Иванов и Екатерина Караваева"]],["Душа компании","Кто умеет собрать всех вместе и поднять настроение?",["Даниил Ефимов","Као Хань Хоанг Минь"]],["Дуэт года","Кто лучше всех выступает вместе?",["Рома Посалиди и Александр Ротарь","Максим Лунин и Константин Курбатов","Константин Бочаров и Максим Васильев","Даниил Ефимов и Владимир Горин"]],["Икона стиля","Чей стиль ты узнаешь с первого взгляда?",["Полина Ларченко","Александр Ротарь","Константин Курбатов","Као Хань Хоанг Минь"]]];
+const GROUPS=[{key:'10',name:'10-е классы',caption:'Новые лица. Свои звёзды.',indices:[0,1]},{key:'11',name:'11-е классы',caption:'Номинанты появятся позже.',indices:[2,3]},{key:'common',name:'Общие номинации',caption:'Среди 10-х и 11-х классов.',indices:[4,5,6,7]}];
+const SYMBOLS=['crown','queen','crown','queen','heart','party','duo','style'];
+const TONES=['#d9bc85','#d9c9a9','#d9bc85','#d9c9a9','#c9917a','#d4b68c','#b6c5b6','#dfb884'];
 let data=CATEGORIES,ballot={},active=0,pending=false,voterCode='',votingOpen=false,ready=false,filter='all';
 const initialLinkCode=new URLSearchParams(location.hash.slice(1)).get('code');
 const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
@@ -260,35 +260,40 @@ function rememberCode(code){try{if(code)sessionStorage.setItem('g43-voter-code',
 function rememberedCode(){try{return sessionStorage.getItem('g43-voter-code')||'';}catch{return '';}}
 function clearCodeFragment(){if(new URLSearchParams(location.hash.slice(1)).has('code'))history.replaceState(null,'',location.pathname+location.search+'#awards');}
 function updateProgress(){
-  const n=Object.keys(ballot).length;
-  $('#progress').textContent=n+' из '+data.length+' голосов принято';
+  const available=data.map((item,i)=>item[2].length?i:-1).filter(i=>i>=0);
+  const total=available.length,n=available.filter(i=>i in ballot).length;
+  const complete=total>0&&n===total&&!!voterCode;
+  $('#progress').textContent=n+' из '+total+' голосов принято';
+  $('#progressTrack').setAttribute('aria-valuemax',String(total));
   $('#progressTrack').setAttribute('aria-valuenow',String(n));
-  const width=(n/data.length*100)+'%';
+  const width=(total?n/total*100:0)+'%';
   $('#progressTrack .progress-fill').style.width=width;
   $('#dockFill').style.width=width;
-  $('#dockProgress').textContent=n===data.length?'Все голоса приняты':!votingOpen&&voterCode?'Голосование закрыто':n+' из '+data.length+' голосов принято';
-  $('#completed').hidden=n!==data.length;
+  $('#dockProgress').textContent=complete?'Все доступные голоса приняты':!votingOpen&&voterCode?'Голосование закрыто':n+' из '+total+' голосов принято';
+  $('#completed').hidden=!complete;
+  $('#completed strong').textContent=total===data.length?'Все голоса приняты. Спасибо!':'Все доступные голоса приняты. Спасибо!';
+  $('#completed p').textContent=total===data.length?'Теперь ждём главный вечер. Увидимся на премии.':'Номинанты 11-х классов появятся позже. Ты сможешь вернуться и проголосовать за них.';
   $('#voteDock').hidden=!voterCode;
   document.body.classList.toggle('has-session',!!voterCode);
-  $('#continueVoting').disabled=!votingOpen||n===data.length;
-  $('#continueVoting').innerHTML=n===data.length?'Готово '+icon('check'):'Продолжить '+icon('arrow');
+  $('#continueVoting').disabled=!votingOpen||complete||total===0;
+  $('#continueVoting').innerHTML=complete?'Готово '+icon('check'):'Продолжить '+icon('arrow');
 }
 function cards(){
   const grid=$('#grid');grid.replaceChildren();
-  GROUPS.forEach((group,g)=>{
+  GROUPS.forEach(group=>{
     const section=document.createElement('section');section.className='category-group';section.dataset.group=group.key;section.hidden=filter!=='all'&&filter!==group.key;
     const heading=document.createElement('div');heading.className='group-heading';
     const title=document.createElement('h3');title.textContent=group.name;
     const caption=document.createElement('p');caption.textContent=group.caption;heading.append(title,caption);
     const list=document.createElement('div');list.className='group-grid';
-    for(let i=g*3;i<g*3+3;i++){
-      const item=data[i],done=i in ballot,b=document.createElement('button');b.type='button';b.className='card'+(done?' is-done':'');b.dataset.category=String(i);b.style.setProperty('--tone',TONES[i]);b.setAttribute('aria-label',item[0]+(done?'. Голос уже принят':'. Выбрать участника'));
-      b.innerHTML='<span class="card-top"><span class="card-number"></span><span class="card-type">'+(done?'ГОЛОС ПРИНЯТ':'НОМИНАЦИЯ')+'</span></span><span class="card-symbol">'+icon(SYMBOLS[i])+'</span><span class="card-title"></span><span class="card-footer"><span class="card-action"></span><span class="card-arrow">'+icon(done?'check':'arrow')+'</span></span>';
-      b.querySelector('.card-number').textContent=String(i+1).padStart(2,'0')+' / 09';
+    for(const i of group.indices){
+      const item=data[i],empty=item[2].length===0,done=i in ballot,b=document.createElement('button');b.type='button';b.disabled=empty;b.className='card'+(done?' is-done':'')+(empty?' is-pending':'');b.dataset.category=String(i);b.style.setProperty('--tone',TONES[i]);b.setAttribute('aria-label',item[0]+(empty?'. Список номинантов появится позже':done?'. Голос уже принят':'. Выбрать участника'));
+      b.innerHTML='<span class="card-top"><span class="card-number"></span><span class="card-type">'+(empty?'СКОРО':done?'ГОЛОС ПРИНЯТ':'НОМИНАЦИЯ')+'</span></span><span class="card-symbol">'+icon(SYMBOLS[i])+'</span><span class="card-title"></span><span class="card-footer"><span class="card-action"></span><span class="card-arrow">'+icon(empty?'info':done?'check':'arrow')+'</span></span>';
+      b.querySelector('.card-number').textContent=String(i+1).padStart(2,'0')+' / '+String(data.length).padStart(2,'0');
       const suffix=item[0].match(/ (10|11)-го класса$/);
       b.querySelector('.card-title').textContent=suffix?item[0].slice(0,-suffix[0].length):item[0];
       if(suffix){const small=document.createElement('small');small.textContent=suffix[0].trim();b.querySelector('.card-title').append(small);}
-      b.querySelector('.card-action').textContent=done?'Твой голос учтён':item[2].length+' варианта · выбрать';
+      b.querySelector('.card-action').textContent=empty?'Список скоро':done?'Твой голос учтён':(i===4?'Пар: ':i===6?'Дуэтов: ':'Участников: ')+item[2].length+' · выбрать';
       b.onclick=()=>openCategory(i);list.append(b);
     }
     section.append(heading,list);grid.append(section);
@@ -296,13 +301,14 @@ function cards(){
   updateProgress();
 }
 function updateSubmit(){
-  $('#submit').disabled=pending||!votingOpen||!voterCode||active in ballot||!$('#choices input:checked');
+  $('#submit').disabled=pending||!votingOpen||!voterCode||!data[active]?.[2].length||active in ballot||!$('#choices input:checked');
 }
-function nextAvailable(){for(let step=1;step<=data.length;step++){const i=(active+step)%data.length;if(!(i in ballot))return i;}return -1;}
+function nextAvailable(){for(let step=1;step<=data.length;step++){const i=(active+step)%data.length;if(data[i][2].length&&!(i in ballot))return i;}return -1;}
 function openCategory(i){
+  if(!data[i]?.[2].length)return;
   if(pending||!ready||!voterCode){if(!voterCode)$('#voterCode').focus();return;}
   active=i;
-  $('#modalEyebrow').textContent='Номинация '+String(i+1).padStart(2,'0')+' из 09 · '+GROUPS[Math.floor(i/3)].name;
+  $('#modalEyebrow').textContent='Номинация '+String(i+1).padStart(2,'0')+' из '+String(data.length).padStart(2,'0')+' · '+GROUPS.find(group=>group.indices.includes(i)).name;
   $('#title').textContent=data[i][0];$('#desc').textContent=data[i][1];$('#choices').replaceChildren();
   data[i][2].forEach((name,j)=>{
     const label=document.createElement('label');label.className='choice';
@@ -329,7 +335,7 @@ $('#panel').addEventListener('close',()=>{document.documentElement.classList.rem
 $('.close').onclick=()=>{if(!pending)$('#panel').close();};
 $('#panel').addEventListener('click',e=>{if(e.target!==$('#panel')||pending)return;const rect=$('#panel').getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)$('#panel').close();});
 $('#nextCategory').onclick=()=>{const i=nextAvailable();if(i>=0)openCategory(i);};
-$('#continueVoting').onclick=()=>{if(pending||!votingOpen)return;const i=data.findIndex((_,index)=>!(index in ballot));if(i>=0)openCategory(i);};
+$('#continueVoting').onclick=()=>{if(pending||!votingOpen)return;const i=data.findIndex((item,index)=>item[2].length&&!(index in ballot));if(i>=0)openCategory(i);};
 async function request(path,body){
   const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
@@ -340,7 +346,7 @@ async function request(path,body){
   }finally{clearTimeout(timer);}
 }
 function applyStatus(result){
-  ballot={};for(const i of result.used||[])if(Number.isInteger(i)&&i>=0&&i<data.length)ballot[i]=true;
+  ballot={};for(const i of result.used||[])if(Number.isInteger(i)&&i>=0&&i<data.length&&data[i][2].length)ballot[i]=true;
   votingOpen=result.open===true;$('#grid').inert=false;$('#access').classList.add('is-connected');
   $('#ticketIcon').setAttribute('href','#i-check');$('#ticketKicker').textContent='Билет активирован';$('#ticketTitle').textContent='Твой код принят';
   $('#ticketHint').textContent=votingOpen?'Всё готово. Выбирай своих фаворитов в номинациях ниже.':'Билет на месте. Голосовать можно будет после открытия.';
@@ -369,7 +375,7 @@ $('#logout').onclick=()=>{
 };
 $('#form').onsubmit=async e=>{
   e.preventDefault();
-  if(pending||!votingOpen||!voterCode||active in ballot)return;
+  if(pending||!votingOpen||!voterCode||!data[active]?.[2].length||active in ballot)return;
   const chosen=new FormData(e.target).get('candidate');if(chosen===null)return;
   const category=active,candidate=Number(chosen);
   pending=true;$('#submit').disabled=true;$('.close').disabled=true;$('#nextCategory').hidden=true;$('#submit').textContent='Отправляем…';
@@ -403,6 +409,7 @@ async function loadCategories(){
     if(!response.ok||JSON.stringify(result)!==JSON.stringify(CATEGORIES))throw Error('Список номинаций обновляется.');
     const health=await request('/health');
     if(!health.response.ok||health.result.ok!==true)throw Error('Голосование ещё настраивается.');
+    if(health.result.edition!==EDITION)throw Error('Список номинаций обновляется.');
     ready=true;accessMessage('Введи личный код из Telegram-бота.');$('#connect').disabled=false;
     const incoming=initialLinkCode||rememberedCode();
     if(incoming){$('#voterCode').value=incoming.slice(0,24);await checkCode($('#voterCode').value.trim(),!!initialLinkCode);}

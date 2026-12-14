@@ -252,7 +252,7 @@ async function telegramWebhook(request,env){
       }
     }
     const link=VOTING_SITE+'#code='+encodeURIComponent(voterCode);
-    await tgSend(env,chatId,'Твоя персональная ссылка для голосования на новогодней премии гимназии № 43.\n\nРезервный код: '+voterCode+'\nНе пересылай его другим. Можно выбрать одного участника в каждой номинации.',{inline_keyboard:[[{text:'Перейти к голосованию',url:link}]]});
+    await tgSend(env,chatId,'Добро пожаловать на новогоднюю премию гимназии № 43!\n\nТвой личный код: '+voterCode+'\n\nНажми «Голосовать», чтобы перейти на сайт без ручного ввода кода. Не передавай свой код другим.',{inline_keyboard:[[{text:'Голосовать',url:link}],[{text:'Скопировать код',copy_text:{text:voterCode}}]]});
     return done();
   }catch{
     return new Response('Temporary failure',{status:503});

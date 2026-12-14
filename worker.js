@@ -324,14 +324,14 @@ async function showBotAbout(env,m){
 }
 async function subscribeToOpening(env,m,identity){
   if(await isOpen(env.DB)){
-    await tgSend(env,m.chat.id,'🟢 <b>Голосование уже открыто</b>\n\nМожно выбирать своих фаворитов прямо сейчас.',voteKeyboard(identity.code),'HTML');return;
+    await tgSend(env,m.chat.id,'🟢 <b>Голосование уже открыто</b>\n\nМожно выбирать своих фаворитов прямо сейчас.',voteKeyboard(),'HTML');return;
   }
   await env.DB.prepare('INSERT INTO telegram_subscriptions(chat_id,epoch,edition,created_at) VALUES (?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET epoch=excluded.epoch,edition=excluded.edition,created_at=excluded.created_at,delivered_at=NULL,lease_until=0,lease_token=\'\',retry_at=0 WHERE telegram_subscriptions.epoch<>excluded.epoch OR telegram_subscriptions.edition<>excluded.edition OR telegram_subscriptions.delivered_at IS NOT NULL').bind(String(m.chat.id),identity.epoch,EDITION,Date.now()).run();
-  await tgSend(env,m.chat.id,'🔔 <b>Сообщу об открытии</b>\n\nКогда организаторы откроют голосование, пришлю уведомление.\n\nДля этого сохраняется ID этого чата. Отключить уведомление: /unnotify.',botMenu(await isTelegramAdmin(env,m.from.id)),'HTML');
+  await tgSend(env,m.chat.id,'🔔 <b>Сообщу об открытии</b>\n\nКогда организаторы откроют голосование, пришлю уведомление.\n\nДля этого сохраняется ID этого чата. Отключить уведомление: /unnotify.',botMenu(),'HTML');
 }
 async function unsubscribeFromOpening(env,m){
   await env.DB.prepare('DELETE FROM telegram_subscriptions WHERE chat_id=?').bind(String(m.chat.id)).run();
-  await tgSend(env,m.chat.id,'🔕 Уведомление отключено. Подписку этого чата удалил.\n\nКод и принятые голоса остаются на месте.',botMenu(await isTelegramAdmin(env,m.from.id)),'HTML');
+  await tgSend(env,m.chat.id,'🔕 Уведомление отключено. Подписку этого чата удалил.\n\nКод и принятые голоса остаются на месте.',botMenu(),'HTML');
 }
 async function drainNotifications(env){
   if(!telegramConfigured(env))return {sent:0};
@@ -457,7 +457,7 @@ async function revokeTelegramAdmin(env){
   return {message:'Telegram-панель организатора отключена. Неподтверждённые ссылки и действия отменены.'};
 }
 async function tgAdminClaim(env,m,payload){
-  const fail=()=>tgSend(env,m.chat.id,'Ссылка подключения недействительна или уже истекла. Создай новую в панели организатора на сайте.',botMenu(false));
+  const fail=()=>tgSend(env,m.chat.id,'Ссылка подключения недействительна или уже истекла. Создай новую в панели организатора на сайте.',botMenu());
   if(!/^admin_[a-f0-9]{48}$/.test(payload)){await fail();return;}
   const raw=await getSetting(env.DB,'tg_admin_link');
   const pending=tgAdminParse(raw);
@@ -567,12 +567,12 @@ async function handleBotAdmin(env,m,cmd,args,ctx){
   if(!recognized)return false;
   if(!privateMessage)return true;
   if(!await isTelegramAdmin(env,m.from.id)){
-    await tgSend(env,m.chat.id,'Эта команда доступна только организатору.',botMenu(false));return true;
+    await tgSend(env,m.chat.id,'Эта команда доступна только организатору.',botMenu());return true;
   }
   if(confirmOpen||confirmClose){await tgAdminConfirmState(env,m,confirmOpen,ctx);return true;}
   if(cmd==='/cancel'){
     await tgAdminCancelAction(env,m.from.id);
-    await tgSend(env,m.chat.id,'Неподтверждённое действие отменено. Главное меню.',botMenu(true));return true;
+    await tgSend(env,m.chat.id,'Неподтверждённое действие отменено. Главное меню.',botMenu());return true;
   }
   if(cmd==='/admin'){
     await tgAdminCancelAction(env,m.from.id);

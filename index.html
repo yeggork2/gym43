@@ -287,6 +287,14 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 .choice-name.royal{display:flex;align-items:center;gap:9px;min-width:0;overflow-wrap:anywhere}
 .royal-crown{width:21px;height:20px;flex:none;display:block}
 @media(max-width:420px){.choice-name.royal{gap:6px}.royal-crown{width:18px;height:18px}}
+.hosts{display:flex;align-items:center;gap:15px;color:#e5c692}
+.hosts-seal{width:53px;height:auto;flex:none}
+.hosts span{display:flex;align-items:center;gap:10px;font-size:10px;line-height:1.35;letter-spacing:.18em;text-transform:uppercase;color:#c5b496;font-weight:550}
+.hosts span:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#c8a77299,transparent)}
+.hosts strong{display:block;font:normal 24px/1.2 var(--serif);letter-spacing:-.025em;margin-top:3px;color:#efdaaf}
+.hero-description{text-wrap:pretty;max-width:380px}
+@media(max-width:760px){.hosts{gap:12px}.hosts-seal{width:44px}.hosts strong{font-size:21px}.hosts span{font-size:9px;letter-spacing:.16em}.hero-description{max-width:355px}}
+@media(max-width:420px){.hosts strong{font-size:20px}.hosts span{font-size:8.5px}.hosts-seal{width:41px}}
 </style>
 </head>
 <body>
@@ -312,8 +320,18 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 </header>
 <main>
 <section class="hero" aria-labelledby="heroTitle">
-<div class="hero-copy"><div class="eyebrow">Вечер, который запомнится</div><h1 id="heroTitle">Этот вечер.<br><em>Твои герои.</em></h1>
-<p class="hero-description">Самые яркие, самые стильные, самые свои. Выбирай тех, кому достанутся награды на новогодней дискотеке.</p>
+<div class="hero-copy"><div class="hosts">
+  <svg class="hosts-seal" viewBox="0 0 56 52" fill="none" aria-hidden="true">
+    <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13L18 5l6 4 4-7 4 7 6-4-2 8zM21 16h14"/>
+      <path id="host-branch" d="M26 48C12 44 5 33 7 20M7 25Q2 21 5 15Q9 18 7 25ZM8 31Q2 29 1 23Q7 24 8 31ZM11 37Q4 37 2 31Q8 31 11 37ZM17 43Q9 45 6 39Q13 38 17 43ZM23 47Q19 52 12 48Q16 44 23 47Z"/>
+      <use href="#host-branch" transform="translate(56 0) scale(-1 1)"/>
+    </g>
+    <text x="28" y="37" fill="currentColor" font-family="Georgia,serif" font-size="21" text-anchor="middle">XI</text>
+  </svg>
+  <div><span>Создатели и ведущие</span><strong>Династия 11-х классов</strong></div>
+</div><h1 id="heroTitle">Этот вечер.<br><em>Твои герои.</em></h1>
+<p class="hero-description">25 декабря мы проведём новогоднюю премию. Чьи имена прозвучат со сцены, решаешь ты.</p>
 <div class="hero-actions"><a class="btn btn-accent" href="#awards">К голосованию <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-aside"><strong>8 номинаций</strong><br>Твой голос решает</span></div></div>
 <div class="hero-art" aria-hidden="true"><span class="stage-edition">НОВОГОДНЯЯ ПРЕМИЯ</span><span class="stage-year">2026</span><canvas id="star"></canvas><span class="glint"></span><span class="glint second"></span><span class="art-caption">GYMNASIUM 43 / AWARDS 2026</span><div class="date-seal"><strong>25</strong><span>декабря<br>2026</span></div></div>
 </section>

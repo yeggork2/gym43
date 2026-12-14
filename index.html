@@ -43,6 +43,10 @@ $('#panel').showModal()}
 
 const api = 'https://gym43-voting.haw-byways-4v.workers.dev';
 let pending=false, voterCode='', votingOpen=false, ready=false;
+const initialLinkCode=new URLSearchParams(location.hash.slice(1)).get('code');
+function rememberCode(code){try{if(code)sessionStorage.setItem('g43-voter-code',code);else sessionStorage.removeItem('g43-voter-code');}catch{}}
+function rememberedCode(){try{return sessionStorage.getItem('g43-voter-code')||'';}catch{return '';}}
+function clearCodeFragment(){if(new URLSearchParams(location.hash.slice(1)).has('code'))history.replaceState(null,'',location.pathname+location.search+'#awards');}
 $('#panel').addEventListener('cancel',e=>{if(pending)e.preventDefault()});
 $('.close').onclick=()=>$('#panel').close();
 $('a[href="#rules"]').onclick=()=>$('#rules').open=true;
@@ -66,21 +70,22 @@ function applyStatus(result){
   $('#logout').hidden=false;
   $('#voterCode').disabled=true;
 }
-$('#codeForm').onsubmit=async e=>{
-  e.preventDefault();if(!ready||pending)return;
-  const code=voterCode||$('#voterCode').value.trim();
+$('#codeForm').onsubmit=e=>{e.preventDefault();checkCode(voterCode||$('#voterCode').value.trim());};
+async function checkCode(code,fromLink=false){
+  if(!ready||pending||!code)return;
   pending=true;$('#connect').disabled=true;$('#logout').disabled=true;
   $('#accessMsg').textContent='Проверяем код…';
   try{
     const {response,result}=await request('/api/status',{code});
     if(!response.ok)throw Error(result.error||'Код не принят.');
-    voterCode=code;applyStatus(result);
+    voterCode=code;rememberCode(code);applyStatus(result);clearCodeFragment();
+    if(fromLink)$('#awards').scrollIntoView({block:'start'});
   }catch(e){$('#accessMsg').textContent=e.name==='AbortError'?'Сервер не отвечает. Повтори попытку.':e.message||'Ошибка подключения.';}
   finally{pending=false;$('#connect').disabled=false;$('#logout').disabled=false;}
 };
 $('#logout').onclick=()=>{
   if(pending)return;
-  voterCode='';votingOpen=false;ballot={};$('#voterCode').disabled=false;$('#voterCode').value='';
+  voterCode='';rememberCode('');clearCodeFragment();votingOpen=false;ballot={};$('#voterCode').disabled=false;$('#voterCode').value='';
   $('#connect').textContent='Войти';$('#logout').hidden=true;$('#grid').inert=true;
   $('#accessMsg').textContent='Введи индивидуальный код.';cards();
 };
@@ -112,6 +117,8 @@ async function loadCategories(){
     const health=await request('/health');
     if(!health.response.ok||health.result.ok!==true)throw Error('База голосования пока не настроена.');
     ready=true;$('#accessMsg').textContent='Введи индивидуальный код.';$('#connect').disabled=false;
+    const incoming=initialLinkCode||rememberedCode();
+    if(incoming){$('#voterCode').value=incoming.slice(0,24);await checkCode($('#voterCode').value.trim(),!!initialLinkCode);}
   }catch(e){$('#accessMsg').textContent='Голосование пока недоступно. '+(e.name==='AbortError'?'Сервер не отвечает.':e.message)+' Обнови страницу позже.';}
 }
 loadCategories();

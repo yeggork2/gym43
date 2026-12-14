@@ -84,6 +84,7 @@ const CATEGORIES = [
 const ADMIN_HTML = "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Гимназия 43 · Управление</title><style>body{background:#151312;color:#fff4e3;font:16px/1.5 system-ui;max-width:760px;margin:36px auto;padding:0 18px}button,input,textarea{font:inherit;padding:12px;border:1px solid #76503a;border-radius:6px;margin:4px}button{background:#ff985c;color:#21120c;font-weight:700;cursor:pointer}input,textarea{background:#211915;color:white}#token{width:min(90%,420px)}textarea{width:95%;min-height:180px}pre{white-space:pre-wrap;overflow-wrap:anywhere}h1{font-size:28px}</style><h1>Гимназия 43 · Управление голосованием</h1><p>Введите секрет ADMIN_TOKEN из настроек Worker. Он не сохраняется в браузере.</p><input id=\"token\" type=\"password\" placeholder=\"Секрет организатора\" autocomplete=\"off\"><div><button id=\"init\">Настроить базу</button><button id=\"open\">Открыть</button><button id=\"close\">Закрыть</button><button id=\"results\">Результаты</button></div><h2>Telegram-бот</h2><p>После настройки секретов TELEGRAM_TOKEN и TELEGRAM_KEY нажми «Подключить бота». Полученную общую ссылку отправь только в школьные чаты.</p><button id=\"telegram\">Подключить бота / получить ссылку</button><button id=\"reset\" style=\"background:#ae442b;color:white\">Сбросить тестовые данные</button><p>Сброс удаляет ВСЕ коды и голоса. Только до начала настоящего голосования. Сначала закрой голосование.</p><h2>Коды</h2><input id=\"n\" type=\"number\" min=\"1\" max=\"220\" value=\"2\"><button id=\"generate\">Создать коды</button><p>Сохраните выданные коды сразу. Они не показываются повторно. Раздавайте их случайно, без списка имён.</p><textarea id=\"codes\" readonly placeholder=\"Здесь появятся коды\"></textarea><button id=\"save\">Скачать TXT</button><pre id=\"out\" role=\"status\"></pre><script>\nconst $=s=>document.getElementById(s);\nlet busy=false;\nasync function call(action,body={}){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);$('out').textContent='Запрос…';try{const r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('token').value},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');if(d.codes){$('codes').value=d.codes.join('\\n');$('out').textContent='Создано кодов: '+d.codes.length;}else if(d.categories){$('out').textContent='Голосование: '+(d.open?'открыто':'закрыто')+'\\nВыдано кодов: '+d.issued+'\\nПроголосовало хотя бы раз: '+d.participants+'\\n\\n'+d.categories.map(c=>c.name+'\\n'+c.candidates.map(x=>x.name+': '+x.votes).join('\\n')).join('\\n\\n');}else{$('out').textContent=d.message||'Готово';}}catch(e){$('out').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}\n$('telegram').onclick=()=>call('telegram');$('reset').onclick=()=>{if(prompt('Будут безвозвратно удалены ВСЕ коды и голоса, включая настоящие. Если это только тест, введи RESET:')==='RESET')call('reset',{confirm:'RESET'});};$('init').onclick=()=>call('init');$('open').onclick=()=>call('state',{open:true});$('close').onclick=()=>call('state',{open:false});$('results').onclick=()=>call('results');$('generate').onclick=()=>{if($('codes').value&&!confirm('Предыдущие коды сохранены?'))return;call('codes',{count:Number($('n').value)});};$('save').onclick=()=>{if(!$('codes').value)return;const u=URL.createObjectURL(new Blob([$('codes').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='gym43-private-codes.txt';a.click();URL.revokeObjectURL(u);};</script></html>";
 
 const EDITION = 'dec25-v2';
+const VERSION = 'telegram-copy-v6';
 const SITE = 'https://yeggork2.github.io';
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const schema = [
@@ -183,9 +184,13 @@ async function tgIsMember(env,ids,userId){
   if(checks.some(x=>x.status==='rejected'))throw Error('Membership check unavailable');
   return false;
 }
-async function tgSend(env,chatId,text,reply_markup){
+async function tgSend(env,chatId,text,reply_markup,parse_mode){
   try{
-    await telegramCall(env,'sendMessage',{chat_id:chatId,text,protect_content:true,link_preview_options:{is_disabled:true},...(reply_markup?{reply_markup}:{})});
+    // Code messages must allow copying. protect_content blocks copying in Telegram clients.
+    await telegramCall(env,'sendMessage',{
+      chat_id:chatId,text,link_preview_options:{is_disabled:true},
+      ...(reply_markup?{reply_markup}:{}),...(parse_mode?{parse_mode}:{})
+    });
   }catch(e){if(e.telegramStatus===403)return;throw e;}
 }
 async function telegramSetup(env,origin){
@@ -252,7 +257,24 @@ async function telegramWebhook(request,env){
       }
     }
     const link=VOTING_SITE+'#code='+encodeURIComponent(voterCode);
-    await tgSend(env,chatId,'Добро пожаловать на новогоднюю премию гимназии № 43!\n\nТвой личный код: '+voterCode+'\n\nНажми «Голосовать», чтобы перейти на сайт без ручного ввода кода. Не передавай свой код другим.',{inline_keyboard:[[{text:'Голосовать',url:link}],[{text:'Скопировать код',copy_text:{text:voterCode}}]]});
+    const welcome=[
+      '🏆 <b>Новогодняя премия</b>',
+      'Гимназия № 43 · 2026',
+      '',
+      'Выбери своих фаворитов в 9 номинациях.',
+      '',
+      '<b>Твой личный код</b>',
+      '<code>'+voterCode+'</code>',
+      '',
+      'Нажми на код или «Скопировать код».',
+      'По кнопке «Голосовать» код подставится сам.',
+      '',
+      '<i>Не передавай свой код и ссылку другим.</i>'
+    ].join('\n');
+    await tgSend(env,chatId,welcome,{inline_keyboard:[
+      [{text:'🗳 Голосовать',url:link,style:'primary'}],
+      [{text:'📋 Скопировать код',copy_text:{text:voterCode}}]
+    ]},'HTML');
     return done();
   }catch{
     return new Response('Temporary failure',{status:503});
@@ -277,7 +299,7 @@ export default {
       }
       if(request.method==='GET'&&path==='/health'){
         const r=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('codes','used_codes','vote_counts','settings') ORDER BY name").all();
-        return reply({ok:r.results.length===4,tables:r.results.map(x=>x.name)});
+        return reply({ok:r.results.length===4,version:VERSION,tables:r.results.map(x=>x.name)});
       }
       if(request.method==='GET'&&path==='/api/categories')return reply(CATEGORIES);
       if(request.method!=='POST')return error('Маршрут не найден',404);
@@ -365,3 +387,4 @@ export default {
     }
   }
 };
+

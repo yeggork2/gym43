@@ -6,12 +6,13 @@
 .hero{background:radial-gradient(ellipse at 82% 45%,#29444955,transparent 58%)}.hero canvas{background:none}.card{background:linear-gradient(145deg,#30251d,#151716)}.card:nth-child(2n){background:linear-gradient(145deg,#213332,#151716)}.sectionhead p{margin:8px 0 0}.choices label:has(input:checked){border-color:#ffb574;background:#392a20}
 @media(max-width:600px){.hero canvas{height:128px;width:32%;right:0;top:66px}.hero h1{font-size:clamp(2.75rem,10vw,4rem)}}
 .group{grid-column:1/-1;margin:24px 0 0;color:#ffca91;font:normal 1.32rem Georgia,serif}.group:first-child{margin-top:0}.grid{align-items:stretch}.name{overflow-wrap:anywhere}
+.access{padding:18px;border:1px solid #55392a;background:#211915;border-radius:6px;margin-bottom:16px}.access label{display:block;color:#ffca91}.access form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.access .code{width:min(100%,290px);margin:0;text-transform:uppercase;letter-spacing:.1em}.access p{margin:8px 0}.access button{margin:0}.grid[inert]{opacity:.55}.card:disabled,button:disabled{opacity:.55;cursor:default}.access button[hidden]{display:none}
 </style>
 <header><a class="brand" href="#"><b>✦</b> Гимназия № 43</a><nav><a href="#awards">Номинации</a><a href="#rules">Правила</a></nav></header>
 <main><section class="hero"><canvas id="star" aria-hidden="true"></canvas><div class="kicker"><time datetime="2026-12-25">25 декабря 2026</time> · Омск</div><h1>Новогодняя<br><i>премия</i></h1><p>Встречаемся в гимназии № 43. Выбирай, кому вручить награды на новогодней дискотеке.</p><a class="button" href="#awards">К голосованию</a></section>
-<section class="section" id="awards"><div class="sectionhead"><div><h2>Номинации</h2><p class="muted">Тестовая версия · Все участники вымышлены</p></div><span class="muted" id="progress"></span></div><div class="grid" id="grid"></div></section>
-<details class="rules" id="rules"><summary>Как проходит голосование?</summary><p>Выбери участника. В каждой номинации принимается один голос с внешнего IP. У нескольких телефонов в одной сети может быть общий адрес. В базе голосов сохраняется отдельная защищённая метка для каждой номинации. Итоги объявит ведущий дискотеки.</p></details></main><footer>Новогодняя премия · Гимназия № 43</footer>
-<dialog aria-labelledby="title" class="panel" id="panel"><button class="close" aria-label="Закрыть">×</button><div class="kicker">Твой бюллетень</div><h2 id="title"></h2><p id="desc"></p><form id="form"><div class="choices" id="choices"></div><p>Один голос с IP в каждой номинации. После отправки изменить выбор нельзя.</p><button id="submit">Сохранить голос</button><p class="msg" role="status" id="msg"></p></form></dialog>
+<section class="section" id="awards"><div class="sectionhead"><div><h2>Номинации</h2><p class="muted">Тестовый список участников · Голосование по индивидуальным кодам</p></div><span class="muted" id="progress"></span></div><div class="access" id="access"><label for="voterCode">Твой индивидуальный код</label><p class="muted">Получить код можно у организаторов. Имя и номер телефона не нужны.</p><form id="codeForm"><input class="code" id="voterCode" placeholder="XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button id="connect" type="submit">Войти</button><button type="button" id="logout" hidden>Сменить код</button></form><p id="accessMsg" class="msg" role="status">Подключаемся к серверу…</p></div><div class="grid" id="grid" inert></div></section>
+<details class="rules" id="rules"><summary>Как проходит голосование?</summary><p>Получите случайный индивидуальный код у организаторов. По каждому коду можно проголосовать один раз в каждой номинации. В базе отдельно хранятся использованные коды и общие счётчики голосов, без привязки выбранного кандидата к коду. Итоги объявит ведущий дискотеки.</p></details></main><footer>Новогодняя премия · Гимназия № 43</footer>
+<dialog aria-labelledby="title" class="panel" id="panel"><button class="close" aria-label="Закрыть">×</button><div class="kicker">Твой бюллетень</div><h2 id="title"></h2><p id="desc"></p><form id="form"><div class="choices" id="choices"></div><p>Один голос по коду в каждой номинации. После отправки изменить выбор нельзя.</p><button id="submit">Сохранить голос</button><p class="msg" role="status" id="msg"></p></form></dialog>
 <script>
 const $=s=>document.querySelector(s);let data=[],ballot={},active=0;
 function gem(canvas,points,tilt=0,stretch=1){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;const c=canvas.getContext('2d');c.scale(d,d);c.translate(w/2,h/2);c.rotate(tilt);const r=Math.min(w*.44,h*.47);c.scale(r*stretch,r);const cols=['#ffae4f','#e55f20','#7d240e','#ffd591','#ae3514','#f88831'];const poly=(a,b,k)=>{c.beginPath();c.moveTo(...a[0]);a.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fillStyle=b;c.fill();c.strokeStyle=k||b;c.lineWidth=.004;c.stroke()};let vs=Array.from({length:points*2},(_,i)=>{let a=i*Math.PI/points-Math.PI/2,r=i%2?.46:1;return [Math.cos(a)*r,Math.sin(a)*r]});vs.forEach((v,i)=>{let n=vs[(i+1)%vs.length],p=v.map(x=>x*.74),q=n.map(x=>x*.74);poly([v,n,q,p],cols[(i+3)%6]);poly([p,q,[-.11,-.13]],cols[i%6]);});}
@@ -35,83 +36,83 @@ function ornament(){
  c.fillStyle='#ffecbb';c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,k=i%2?size*.22:size;c.lineTo(w*x+k*Math.cos(a),h*y+k*Math.sin(a))}c.closePath();c.fill()}
 }
 function paint(){ornament();document.querySelectorAll('.art').forEach((el,i)=>gem(el,[4,5,8,6][i%4],i*.15))}
-function cards(){const grid=$('#grid');grid.replaceChildren();data.forEach((item,i)=>{if(i%3===0){const h=document.createElement("h3");h.className="group";h.textContent=["10-е классы","11-е классы","Общие номинации для 10-х и 11-х классов"][i/3];grid.append(h)}const b=document.createElement('button');b.className='card';b.innerHTML='<canvas aria-hidden="true" class="art"></canvas><span class="name"></span><small></small>';b.querySelector('span').textContent=item[0];b.querySelector('small').textContent=i in ballot?(demo?'Выбрано в демо':'Голос с этого IP учтён'):'Выбрать участника';b.onclick=()=>openCategory(i);grid.append(b)});$('#progress').textContent='Выбрано '+Object.keys(ballot).length+' из '+data.length;paint()}
-function openCategory(i){active=i;$('#title').textContent=data[i][0];$('#desc').textContent=data[i][1];$('#choices').replaceChildren();data[i][2].forEach((name,j)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='candidate';r.value=j;r.required=true;r.disabled=i in ballot;r.checked=ballot[i]?.candidate===j;l.append(r,' '+name);$('#choices').append(l)});$('#submit').disabled=i in ballot;
-$('#msg').textContent=i in ballot?(demo?'В этой номинации уже сделан пробный выбор.':'С этого IP уже голосовали.'):'';
+function cards(){const grid=$('#grid');grid.replaceChildren();data.forEach((item,i)=>{if(i%3===0){const h=document.createElement("h3");h.className="group";h.textContent=["10-е классы","11-е классы","Общие номинации для 10-х и 11-х классов"][i/3];grid.append(h)}const b=document.createElement('button');b.className='card';b.innerHTML='<canvas aria-hidden="true" class="art"></canvas><span class="name"></span><small></small>';b.querySelector('span').textContent=item[0];b.querySelector('small').textContent=i in ballot?'Голос учтён':'Выбрать участника';b.onclick=()=>openCategory(i);grid.append(b)});$('#progress').textContent='Выбрано '+Object.keys(ballot).length+' из '+data.length;paint()}
+function openCategory(i){active=i;$('#title').textContent=data[i][0];$('#desc').textContent=data[i][1];$('#choices').replaceChildren();data[i][2].forEach((name,j)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='candidate';r.value=j;r.required=true;r.disabled=i in ballot||!votingOpen;l.append(r,' '+name);$('#choices').append(l)});$('#submit').disabled=i in ballot||!votingOpen;
+$('#msg').textContent=i in ballot?'В этой номинации голос уже принят.':!votingOpen?'Голосование закрыто.':'';
 $('#panel').showModal()}
-const api = "https://gym43-voting.animated-wormhole.workers.dev";
-let pending = false;
-$('#panel').addEventListener('cancel', event => {
-  if (pending) event.preventDefault();
-});
-$('.close').onclick = () => $('#panel').close();
-$('a[href="#rules"]').onclick = () => $('#rules').open = true;
-window.addEventListener('resize', paint);
 
-$('#form').onsubmit = async event => {
-  event.preventDefault();
-  if (pending || active in ballot) return;
-  const candidate = Number(new FormData(event.target).get('candidate'));
-  if (demo) {
-    ballot[active] = {candidate}; document.querySelectorAll("#choices input").forEach(input=>input.disabled=true);
-    try { localStorage.setItem('g43preview-dec25-v2', JSON.stringify(ballot)); } catch {}
-    cards();
-    $('#submit').disabled = true;
-    $('#msg').textContent = 'Пробный выбор сделан. В общий подсчёт он не входит.';
-    return;
-  }
-  pending = true;
-  $('#submit').disabled = true;
-  $('.close').disabled = true;
-  $('#msg').textContent = 'Отправляем голос…';
-  try {
-    const response = await fetch(api + '/api/vote', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({edition:'dec25-v2',category: active, candidate}),
-      signal: AbortSignal.timeout(15000)
-    });
-    const result = await response.json();
-    if (result.saved || response.status === 409) {
-      ballot[active] = true;
-      document.querySelectorAll('#choices input').forEach(input => input.disabled = true);
-      cards();
-    }
-    $('#msg').textContent = result.saved ? 'Голос принят!' : result.error || 'Ошибка отправки.';
-  } catch {
-    $('#msg').textContent = 'Нет ответа от сервера. Попробуй ещё раз.';
-  } finally {
-    pending = false;
-    $('.close').disabled = false;
-    $('#submit').disabled = active in ballot;
-  }
+const api = 'https://gym43-voting.haw-byways-4v.workers.dev';
+let pending=false, voterCode='', votingOpen=false, ready=false;
+$('#panel').addEventListener('cancel',e=>{if(pending)e.preventDefault()});
+$('.close').onclick=()=>$('#panel').close();
+$('a[href="#rules"]').onclick=()=>$('#rules').open=true;
+window.addEventListener('resize',paint);
+async function request(path,body){
+  const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const response=await fetch(api+path,{...options,signal:ctl.signal,cache:'no-store'});
+    let result;try{result=await response.json();}catch{throw Error('Сервер пока не настроен.');}
+    return {response,result};
+  }finally{clearTimeout(timer);}
+}
+function applyStatus(result){
+  ballot={};for(const i of result.used||[])ballot[i]=true;
+  votingOpen=result.open===true;
+  $('#grid').inert=false;
+  cards();
+  $('#accessMsg').textContent=votingOpen?'Код принят. Можно голосовать.':'Код принят. Голосование закрыто. Нажми «Обновить статус», когда оно откроется.';
+  $('#connect').textContent='Обновить статус';
+  $('#logout').hidden=false;
+  $('#voterCode').disabled=true;
+}
+$('#codeForm').onsubmit=async e=>{
+  e.preventDefault();if(!ready||pending)return;
+  const code=voterCode||$('#voterCode').value.trim();
+  pending=true;$('#connect').disabled=true;$('#logout').disabled=true;
+  $('#accessMsg').textContent='Проверяем код…';
+  try{
+    const {response,result}=await request('/api/status',{code});
+    if(!response.ok)throw Error(result.error||'Код не принят.');
+    voterCode=code;applyStatus(result);
+  }catch(e){$('#accessMsg').textContent=e.name==='AbortError'?'Сервер не отвечает. Повтори попытку.':e.message||'Ошибка подключения.';}
+  finally{pending=false;$('#connect').disabled=false;$('#logout').disabled=false;}
 };
-
-let demo = false;
-async function loadCategories() {
+$('#logout').onclick=()=>{
+  if(pending)return;
+  voterCode='';votingOpen=false;ballot={};$('#voterCode').disabled=false;$('#voterCode').value='';
+  $('#connect').textContent='Войти';$('#logout').hidden=true;$('#grid').inert=true;
+  $('#accessMsg').textContent='Введи индивидуальный код.';cards();
+};
+$('#form').onsubmit=async e=>{
+  e.preventDefault();
+  if(pending||!votingOpen||!voterCode||active in ballot)return;
+  const chosen=new FormData(e.target).get('candidate');
+  if(chosen===null)return;
+  const category=active,candidate=Number(chosen);
+  pending=true;$('#submit').disabled=true;$('.close').disabled=true;
+  $('#msg').textContent='Отправляем голос…';
+  try{
+    const {response,result}=await request('/api/vote',{edition:'dec25-v2',code:voterCode,category,candidate});
+    if(result.saved||response.status===409){
+      ballot[category]=true;document.querySelectorAll('#choices input').forEach(i=>i.disabled=true);cards();
+    }
+    if(response.status===423){votingOpen=false;$('#accessMsg').textContent='Голосование закрыто.';document.querySelectorAll('#choices input').forEach(i=>i.disabled=true);}
+    $('#msg').textContent=result.saved?'Голос принят!':result.error||'Ошибка отправки.';
+  }catch{$('#msg').textContent='Нет ответа от сервера. Повтори отправку: второй голос не будет засчитан.';}
+  finally{pending=false;$('.close').disabled=false;$('#submit').disabled=active in ballot||!votingOpen;}
+};
+async function loadCategories(){
   data = [["Король 10-го класса","Кого из десятиклассников ты видишь с короной?",["Миша К.","Даня А.","Артём В."]],["Королева 10-го класса","Кому из десятиклассниц достанется корона?",["Лера Б.","Вика С.","Аня М."]],["Пара года 10-го класса","Кого из десятиклассников выбираешь парой года?",["Лера и Миша","Вика и Даня","Аня и Артём"]],["Король 11-го класса","Кого из одиннадцатиклассников ты видишь с короной?",["Матвей С.","Глеб Н.","Ваня Р."]],["Королева 11-го класса","Кому из одиннадцатиклассниц достанется корона?",["Даша К.","Арина М.","Соня В."]],["Пара года 11-го класса","Кого из одиннадцатиклассников выбираешь парой года?",["Даша и Матвей","Арина и Глеб","Соня и Ваня"]],["Душа компании","Кто умеет собрать всех вместе и поднять настроение?",["Миша К. · 10 класс","Соня В. · 11 класс","Лера Б. · 10 класс"]],["Дуэт года","Кто лучше всех выступает вместе?",["Аня и Вика · 10 класс","Глеб и Ваня · 11 класс","Лера и Соня · 10 и 11 классы"]],["Икона стиля","Чей стиль ты узнаешь с первого взгляда?",["Артём В. · 10 класс","Даша К. · 11 класс","Матвей С. · 11 класс"]]];
   cards();
-  $('#progress').textContent = 'Проверяем связь с сервером…';
-  $('#grid').inert = true;
-  ornament();
-  try {
-    const response = await fetch(api + '/api/categories', {signal: AbortSignal.timeout(5000)});
-    if (!response.ok) throw Error();
-    const remote = await response.json();
-    if (JSON.stringify(remote)!==JSON.stringify(data)) throw Error();
-    data = remote;
-    cards();
-    $('#progress').textContent = 'В этой сессии 0 из ' + data.length;
-  } catch {
-    demo = true;
-    try { ballot = JSON.parse(localStorage.getItem('g43preview-dec25-v2')) || {}; } catch {}
-    $('.sectionhead p').textContent = 'Демо · Участники вымышлены. Выбор сохраняется только в браузере.';
-    $('#rules p').textContent = 'В демо можно выбрать одного участника в каждой номинации. Голоса не входят в общий подсчёт.';
-    $('#form p').textContent = 'Пробный выбор только на этом устройстве.';
-    cards();
-  } finally {
-    $('#grid').inert = false;
-  }
+  $('#connect').disabled=true;$('#grid').inert=true;
+  try{
+    const {response,result}=await request('/api/categories');
+    if(!response.ok||JSON.stringify(result)!==JSON.stringify(data))throw Error('Списки номинаций сайта и сервера пока не совпадают.');
+    const health=await request('/health');
+    if(!health.response.ok||health.result.ok!==true)throw Error('База голосования пока не настроена.');
+    ready=true;$('#accessMsg').textContent='Введи индивидуальный код.';$('#connect').disabled=false;
+  }catch(e){$('#accessMsg').textContent='Голосование пока недоступно. '+(e.name==='AbortError'?'Сервер не отвечает.':e.message)+' Обнови страницу позже.';}
 }
 loadCategories();
 </script></html>

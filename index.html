@@ -278,6 +278,12 @@ body::before{height:950px;background:radial-gradient(ellipse at 86% 28%,#aa87401
 @media(max-width:350px){.hero-actions{gap:12px}.hero-actions .btn{gap:10px;padding-left:16px}.hero-aside{font-size:8px}.hero-aside strong{font-size:10px}.edition-strip{font-size:6px}.edition-strip .strip-highlight{font-size:11px}.code-form{gap:7px}.code{min-width:100px;padding-inline:9px}.code-form .btn{padding-inline:13px}.ticket-title{font-size:21px}.card{column-gap:12px}.card-title{font-size:23px}.card-footer{font-size:8px}.finale h2{font-size:31px}.finale-mark{width:70px;height:70px}}
 @media(max-width:600px){.ballot-dialog{border-radius:20px 20px 0 0;padding-top:33px;padding-bottom:calc(25px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.choice-name.couple{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.pair-heart{color:#ad3347;font:18px/1 Georgia,serif}
+@media(max-width:600px){
+  .choice-name.couple{display:grid;grid-template-columns:16px minmax(0,1fr);gap:2px 6px}
+  .pair-heart{grid-area:1/1/3/2;font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -416,16 +422,40 @@ function updateSubmit(){
   $('#submit').disabled=pending||!ready||!votingOpen||!voterCode||!data[active]?.[2].length||active in ballot||!$('#choices input:checked');
 }
 function nextAvailable(){for(let step=1;step<=data.length;step++){const i=(active+step)%data.length;if(data[i][2].length&&!(i in ballot))return i;}return -1;}
+const ruNames = new Intl.Collator('ru', {sensitivity:'accent',numeric:true});
+function ballotRows([title,,names]){
+  // Keep the original API index for each vote, independent of display order.
+  const rows=names.map((name,j)=>({name,j}));
+  const lead=title==='Королева 10-го класса' ? /^Агата Майстр/ :
+             title==='Пара года' ? /^Егор Серг\S* и Агата Майстр/ : null;
+  const first=lead && rows.find(row=>lead.test(row.name));
+  return rows.sort((a,b)=>Number(b===first)-Number(a===first)||ruNames.compare(a.name.trim(),b.name.trim()));
+}
+function renderChoiceName(text,name,isPair){
+  const pair=isPair && name.split(' и ');
+  if(!pair || pair.length!==2){text.textContent=name;return;}
+  text.classList.add('couple');
+  const heart=document.createElement('span');
+  heart.className='pair-heart';
+  heart.setAttribute('aria-hidden','true');
+  heart.textContent='♥︎';
+  const partners=pair.map(person=>{
+    const span=document.createElement('span');span.textContent=person;return span;
+  });
+  text.append(partners[0],heart,partners[1]);
+}
 function openCategory(i){
   if(!data[i]?.[2].length||pending||!ready)return;
   active=i;
   $('#modalEyebrow').textContent='Номинация '+String(i+1).padStart(2,'0')+' из '+String(data.length).padStart(2,'0')+' · '+GROUPS.find(group=>group.indices.includes(i)).name;
   $('#title').textContent=data[i][0];$('#desc').textContent=data[i][1];$('#choices').replaceChildren();
-  data[i][2].forEach((name,j)=>{
+  ballotRows(data[i]).forEach(({name,j},position)=>{
     const label=document.createElement('label');label.className='choice';
-    const number=document.createElement('span');number.className='choice-index';number.textContent=String(j+1).padStart(2,'0');number.setAttribute('aria-hidden','true');
-    const text=document.createElement('span');text.className='choice-name';text.textContent=name;
-    const radio=document.createElement('input');radio.type='radio';radio.name='candidate';radio.value=j;radio.required=true;radio.disabled=i in ballot||!votingOpen||!voterCode;
+    const number=document.createElement('span');number.className='choice-index';number.textContent=String(position+1).padStart(2,'0');number.setAttribute('aria-hidden','true');
+    const text=document.createElement('span');text.className='choice-name';
+    const isPair=data[i][0]==='Пара года';
+    renderChoiceName(text,name,isPair);
+    const radio=document.createElement('input');radio.type='radio';radio.name='candidate';radio.value=j;if(isPair)radio.setAttribute('aria-label',name);radio.required=true;radio.disabled=i in ballot||!votingOpen||!voterCode;
     label.append(number,text,radio);$('#choices').append(label);
   });
   $('#panel').classList.toggle('is-preview',!voterCode);

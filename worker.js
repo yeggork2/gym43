@@ -1,5 +1,6 @@
 // Имена редактируются здесь. После начала голосования сохраняй порядок номинаций
 // и участников: исправляй написание или добавляй новых участников только в конец.
+/** @type {Array<[string, string, string[]]>} */
 const CATEGORIES = [
   [
     "Король 10-го класса",
@@ -169,7 +170,7 @@ async function telegramCall(env,method,data={}){
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal
     });
     let result;try{result=await response.json();}catch{throw Error('Telegram API unavailable');}
-    if(!response.ok||!result.ok){const e=new Error('Telegram API '+String(result.error_code||response.status));e.telegramStatus=result.error_code||response.status;throw e;}
+    if(!response.ok||!result.ok)throw Object.assign(new Error('Telegram API '+String(result.error_code||response.status)),{telegramStatus:result.error_code||response.status});
     return result.result;
   }finally{clearTimeout(timer);}
 }

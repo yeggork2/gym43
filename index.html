@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-if(new URLSearchParams(location.search).get('mini')==='6'){
+if(['6','7'].includes(new URLSearchParams(location.search).get('mini'))){
   const bridge=document.createElement('script');
   bridge.src='https://telegram.org/js/telegram-web-app.js?65';
   bridge.onload=()=>{try{
@@ -14,10 +14,13 @@ if(new URLSearchParams(location.search).get('mini')==='6'){
     if(app.isVersionAtLeast('7.10'))app.setBottomBarColor('#141310');
     if(app.isVersionAtLeast('6.1')){
       const panel=document.querySelector('#panel');
-      if(panel) bindPanel(panel);else document.addEventListener('DOMContentLoaded',()=>bindPanel(document.querySelector('#panel')));
+      if(panel&&document.querySelector("#desk")) bindPanel(panel);else document.addEventListener('DOMContentLoaded',()=>bindPanel(document.querySelector('#panel')));
       function bindPanel(dialog){
-        app.BackButton.onClick(()=>{if(dialog.open)dialog.querySelector('.close').click()});
-        new MutationObserver(()=>dialog.open?app.BackButton.show():app.BackButton.hide()).observe(dialog,{attributes:true,attributeFilter:['open']});
+        const organizer=document.querySelector('#desk');if(!organizer||!dialog)return;
+        app.BackButton.onClick(()=>{if(organizer.open)organizer.close();else if(dialog.open)dialog.querySelector('.close').click()});
+        const reflect=()=>dialog.open||organizer.open?app.BackButton.show():app.BackButton.hide();
+        new MutationObserver(reflect).observe(organizer,{attributes:true,attributeFilter:['open']}); reflect();
+        new MutationObserver(reflect).observe(dialog,{attributes:true,attributeFilter:['open']});
       }
     }
   }catch{}};
@@ -26,7 +29,7 @@ if(new URLSearchParams(location.search).get('mini')==='6'){
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141310">
-<meta name="application-version" content="awards-2026-v4">
+<meta name="application-version" content="awards-2026-v7">
 <meta name="description" content="Новогодняя премия гимназии № 43. Выбирай своих фаворитов в 8 номинациях. Встречаемся 25 декабря 2026 года.">
 <title>Твои герои · Новогодняя премия гимназии № 43</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%201200%22%3E%3Crect%20width%3D%221200%22%20height%3D%221200%22%20fill%3D%22%23141310%22%20rx%3D%22260%22%2F%3E%3Cg%20transform%3D%22translate(88%20100)%22%20color%3D%22%23f0ce88%22%3E%3Cg%20fill%3D%22currentColor%22%20fill-rule%3D%22evenodd%22%3E%0A%3Cpath%20d%3D%22M259%200C250%20119%20229%20133%20119%20140C231%20150%20264%20155%20223%20335C276%20154%20281%20152%20404%20140C282%20132%20269%20119%20259%200Z%22%2F%3E%0A%3Cpath%20d%3D%22M367%20210H521C468%20274%20462%20310%20462%20389L460%20610H470C501%20610%20524%20596%20541%20564H548L524%20699H460C458%20788%20482%20835%20555%20862V870H164V862C242%20840%20294%20789%20297%20699H0L367%20210ZM301%20610L304%20341L130%20610Z%22%2F%3E%0A%3Cpath%20d%3D%22M650%20500C719%20500%20760%20484%20789%20439C848%20348%20820%20218%20736%20218C691%20218%20667%20241%20667%20272C667%20315%20713%20322%20713%20367C713%20412%20673%20442%20622%20442C561%20442%20522%20404%20522%20353C522%20264%20624%20202%20751%20202C896%20202%20987%20264%20987%20354C987%20434%20913%20485%20792%20500C937%20510%201016%20579%201016%20674C1016%20795%20911%20881%20730%20881C600%20881%20527%20831%20527%20747C527%20676%20578%20623%20639%20623C697%20623%20733%20655%20733%20698C733%20759%20654%20765%20654%20812C654%20844%20677%20862%20719%20862C800%20862%20832%20757%20832%20678C832%20554%20771%20515%20650%20515Z%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -363,6 +366,105 @@ body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
 .brand .brand-mark{background:none;border:none;width:57px;height:50px;color:#f2d293;flex:none}
 .brand-mark svg{display:block;width:100%;height:auto}
 @media(max-width:760px){.brand .brand-mark{width:44px;height:40px}}
+/* Gala stage */
+body{background:radial-gradient(ellipse 75% 560px at 76% 10px,#33251455,transparent),#100f0e}
+.hero-copy{padding-block:52px}
+.hero h1{letter-spacing:-.061em}
+.hero h1 em{background:linear-gradient(112deg,#c29456 0%,#ffe4ae 29%,#fff5d4 45%,#dcaf6c 62%,#ffe4ae 90%);background-size:190% 100%;color:transparent;background-clip:text;-webkit-background-clip:text;padding-right:.09em;animation:gilt 7s ease-in-out infinite alternate}
+.hero-actions{margin-top:22px}
+.hero-actions a{position:relative;overflow:hidden}
+.hero-actions a::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,#fff9 50%,transparent 64%);animation:satin 5s infinite;pointer-events:none}
+.hero-art{background:radial-gradient(ellipse at 50% 49%,#97672a55,transparent 69%),linear-gradient(180deg,#100e0b,#20190f 65%,#110f0b)}
+.orbit{position:absolute;inset:32% 3%;border:1px solid #edcd8259;border-radius:100%;transform:rotate(-22deg);pointer-events:none}
+.orbit+.orbit{inset:21% 9%;transform:rotate(34deg);border-color:#f5d89420}
+.orbit i{position:absolute;offset-path:ellipse(50% 50% at 50% 50%);animation:revolve 8s linear infinite;width:4px;height:4px;background:#fff2c4;box-shadow:0 0 7px 2px #f7c975;border-radius:50%}
+.orbit+.orbit i{animation-duration:12s;animation-direction:reverse}
+.dust{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dust i{position:absolute;background:#fff4ce;box-shadow:0 0 6px #f3b74e;border-radius:50%;animation:drift 6s ease-in-out infinite alternate}
+#curtain{position:relative;display:flex;align-items:center;gap:14px;padding:13px 0;margin-top:24px;width:min(410px,100%);border-block:1px solid #ceb47b38}
+#curtain small{display:block;color:#ceaf75;font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+#curtain strong{display:block;font:normal 21px/1.26 var(--serif);color:#f7ecd5;letter-spacing:-.022em;margin-top:3px}
+#infinity{width:63px;height:42px;overflow:visible;flex:none}
+#infinity path{stroke:#b8925b66;stroke-width:2;fill:none;stroke-linecap:round}
+#infinity path+path{stroke:#ffdf92;stroke-dasharray:20 80;animation:loop43 2.4s linear infinite;filter:drop-shadow(0 0 3px #f6b94a)}
+#curtain:not([data-phase=waiting]) #infinity{display:none}
+#curtain[data-phase=live]::before,#curtain[data-phase=ended]::before{content:'';width:11px;height:11px;border-radius:50%;margin:12px;background:#c3b497}
+#curtain[data-phase=live]::before{background:#c2efa6;box-shadow:0 0 0 6px #a6fa8514,0 0 20px #c5ff9570;animation:breathe 1.7s infinite alternate}
+#curtain[data-phase=scheduled]{justify-content:space-between;flex-wrap:wrap;gap:7px}
+#curtain[data-phase=scheduled] strong{font:500 12px/1.5 var(--sans)}
+#clockFace{display:flex;gap:6px;align-items:center}
+#clockFace span{text-align:center;font-size:9px;color:#cfb88f}
+#clockFace b{display:block;border:1px solid #ffe4a728;background:linear-gradient(#3d3222,#241e17);color:#ffe7b6;border-radius:6px;padding:3px 6px;min-width:37px;font:500 21px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+#title:focus{outline:none}
+#ownerBtn{color:#f6d79a;border:1px solid #ebc78566;padding:10px 14px;background:#d9aa5414;border-radius:40px;font-size:12px}
+.site-header:has(#ownerBtn:not([hidden])) .header-date{display:none}
+#desk{width:min(580px,100%);max-width:100%;max-height:92dvh;overflow:auto;overscroll-behavior:contain;color:#f6efdf;background:linear-gradient(145deg,#282219,#141310 44%);border:1px solid #c5a36652;border-radius:22px;padding:0;box-shadow:0 40px 90px #000b}
+#desk::backdrop{background:#070604cc;backdrop-filter:blur(8px)}
+#desk[open]{animation:unfold .35s ease-out}
+.desk-head{background:#211e18fa;position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--line)}
+.desk-head h2,#desk h3{margin:0;font:normal 26px/1.2 var(--serif);letter-spacing:-.03em}
+.desk-head small,#deskTime{color:#c6a977;font-size:10px;letter-spacing:.1em}
+#exitDesk{border-radius:50%;width:42px;height:42px;background:#ffffff09;border:1px solid var(--line)}
+.desk-main{padding:18px 20px calc(28px + env(safe-area-inset-bottom));font-size:13px}
+#deskStats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+#deskStats div{padding:14px;background:#e6c88c08;border:1px solid #e6c88c2e;border-radius:12px;color:#c5baa4;font-size:12px}
+#deskStats b{font:normal 37px/1.2 var(--serif);display:block;color:#ffe1a3;font-variant-numeric:tabular-nums}
+#deskLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#reloadDesk{background:none;border:none;color:#f2d394;padding:12px 0}
+#deskHint,#approveText{color:#d4c8b2;line-height:1.55}
+#desk .btn{width:100%;min-height:46px;margin:5px 0}
+#desk summary{cursor:pointer;padding:15px 2px;color:#f5e1b8;overflow-wrap:anywhere}
+#desk details{border-bottom:1px solid var(--line)}
+#scheduleTime{display:block;width:100%;min-width:0;background:#191711;border:1px solid #dac29250;border-radius:8px;color:#f2e8d8;padding:12px;font-size:16px;color-scheme:dark;margin:6px 0}
+#desk h3{margin:23px 0 8px}
+#deskRanks summary span{float:right;color:#c9b698}
+#deskRanks p{background:linear-gradient(90deg,#d9af5d22 var(--share),#ffffff04 var(--share));padding:10px;border-radius:7px;display:flex;justify-content:space-between;gap:10px;margin:7px 0}
+#deskRanks p b{white-space:nowrap;color:#f1d197;font-weight:500}
+#deskNote{color:#f7cc85}
+#deskNote:empty{display:none}
+#approval{padding:15px;border:1px solid #dab16b55;border-radius:12px;background:#dec3820b}
+#approval p{margin:0 0 12px}
+.gala-bit{position:fixed;z-index:20;pointer-events:none;font:20px/1 Georgia;color:#ad7932}
+body:has(#desk[open]){overflow:hidden}
+@keyframes satin{0%,55%{transform:translateX(-110%)}86%,100%{transform:translateX(110%)}}
+@keyframes gilt{to{background-position:100% 0}}
+@keyframes drift{0%{opacity:.12;transform:translateY(12px)}60%{opacity:.95}100%{opacity:.38;transform:translate(12px,-34px)}}
+@keyframes loop43{to{stroke-dashoffset:-100}}
+@keyframes breathe{to{opacity:.45;transform:scale(.8)}}
+@keyframes revolve{to{offset-distance:100%}}
+@keyframes emerge{from{opacity:0;transform:translateY(23px)}}
+@media(max-width:760px){
+ body{background:radial-gradient(ellipse 90% 410px at 50% 88px,#4a331650,transparent),#100f0e}
+ .site-header{height:65px;gap:10px}
+ .site-nav a:last-child,.site-header:has(#ownerBtn:not([hidden])) nav{display:none}
+ .hero{display:flex;flex-direction:column;align-items:center}
+ .hero-art{order:-1;width:100%;max-width:430px;height:clamp(195px,28svh,274px);margin:0;border:none;border-radius:0;background:radial-gradient(ellipse at center,#a7773238,transparent 69%)}
+ .hero-art:before,.hero-art:after,.stage-year,.art-caption,.stage-edition{display:none}
+ .hero-art .date-seal{left:3%;right:auto;bottom:15%;background:none;box-shadow:none;border:0;border-radius:0;transform:none;display:block;padding:0}
+ .date-seal strong{color:#f4d396;font-size:34px}
+ .date-seal span{display:block;color:#dec59c;margin-top:3px;font-size:8px}
+ .motion-switch{top:auto;bottom:16%;right:3%;width:40px;height:40px}
+ .hero-copy{padding:0 0 32px;width:100%;max-width:450px;text-align:center;animation:emerge .7s ease-out}
+ .hosts{justify-content:center;gap:8px;text-align:left}
+ .hosts strong{font-size:17px}.hosts span{font-size:7px}.hosts-seal{width:34px;height:34px}
+ .hero h1{font-size:clamp(45px,13.7vw,72px);line-height:.99;margin:18px 0 15px}
+ .hero-description{font-size:13px;line-height:1.55;max-width:340px;margin:0 auto;text-wrap:balance}
+ #curtain{margin:19px auto 0;justify-content:center;text-align:left;padding-block:12px}
+ #curtain strong{font-size:20px}
+ #curtain[data-phase=scheduled]{justify-content:center;gap:12px}
+ .hero-actions{margin-top:19px;justify-content:center;gap:20px}.hero-actions a.btn{min-height:53px;font-size:13px}
+ .hero-aside{text-align:left}
+ .ballot-dialog[open]{animation:rise43 .46s cubic-bezier(.15,.83,.26,1)}
+ .ballot-dialog[open] .choice{animation-duration:.46s}
+ .choice:has(input:checked){background:linear-gradient(112deg,#f9ebcd,#ebc989);border-color:#94601f}
+ .card:enabled:active{transform:scale(.96)}
+ #desk{margin:auto 0 0;inset:auto 0 0;border-radius:24px 24px 0 0;width:100%;animation:rise43 .4s ease-out}
+}
+@keyframes rise43{from{transform:translateY(70%);opacity:.2}}
+body.paused :is(.hero-art,.hero-copy) *,body.paused .hero-actions a::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.hero h1 em{background:none;color:#f0d398}}
+@media(max-width:390px){.edition-strip{justify-content:space-between}.edition-strip .strip-highlight{display:none}.edition-strip .icon:last-of-type{display:none}}
+@media(max-width:350px){.hero-actions a.btn{font-size:12px;padding-left:13px;gap:8px}.hero-actions{gap:12px}#ownerBtn{font-size:11px;padding:9px}.desk-head h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -388,7 +490,7 @@ body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
 <path d="M650 500C719 500 760 484 789 439C848 348 820 218 736 218C691 218 667 241 667 272C667 315 713 322 713 367C713 412 673 442 622 442C561 442 522 404 522 353C522 264 624 202 751 202C896 202 987 264 987 354C987 434 913 485 792 500C937 510 1016 579 1016 674C1016 795 911 881 730 881C600 881 527 831 527 747C527 676 578 623 639 623C697 623 733 655 733 698C733 759 654 765 654 812C654 844 677 862 719 862C800 862 832 757 832 678C832 554 771 515 650 515Z"/>
 </g></svg></span><span class="brand-text">ГИМНАЗИЯ № 43<small>НОВОГОДНЯЯ ПРЕМИЯ</small></span></a>
 <nav class="site-nav" aria-label="Навигация"><a href="#awards">Номинации</a><a href="#rules">Как голосовать</a></nav>
-<div class="header-date"><span class="status-dot"></span>ОМСК · 2026</div>
+<button hidden type="button" id="ownerBtn">Организатор</button><div class="header-date"><span class="status-dot"></span>ОМСК · 2026</div>
 </header>
 <main>
 <section class="hero" aria-labelledby="heroTitle">
@@ -404,8 +506,13 @@ body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
   <div><span>Создатели и ведущие</span><strong>Династия 11-х классов</strong></div>
 </div><h1 id="heroTitle">Этот вечер.<br><em>Твои герои.</em></h1>
 <p class="hero-description">25 декабря мы проведём новогоднюю премию. Чьи имена прозвучат со сцены, решаешь ты.</p>
-<div class="hero-actions"><a class="btn btn-accent" href="#awards">К голосованию <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-aside"><strong>8 номинаций</strong><br>Твой голос решает</span></div></div>
-<div class="hero-art"><button class="motion-switch" type="button" aria-label="Остановить вращение шара"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1l11 7-11 7z"/></svg></button><span class="stage-edition">НОВОГОДНЯЯ ПРЕМИЯ</span><span class="stage-year">2026</span><canvas id="star"></canvas><span class="glint"></span><span class="glint second"></span><span class="art-caption">GYMNASIUM 43 / AWARDS 2026</span><div class="date-seal"><strong>25</strong><span>декабря<br>2026</span></div></div>
+<div id="curtain" data-phase="waiting">
+<svg id="infinity" viewBox="0 0 74 40" aria-hidden="true"><path pathLength="100" d="M37 20C22 0 5 1 5 20S23 40 37 20S69 1 69 20S52 40 37 20Z"/><path pathLength="100" d="M37 20C22 0 5 1 5 20S23 40 37 20S69 1 69 20S52 40 37 20Z"/></svg>
+<div role="status"><small id="clockTitle">Старт голосования</small><strong id="clockHint">Уточняем время…</strong></div>
+<div id="clockFace" role="timer" hidden><span><b>00</b>дн</span><span><b>00</b>ч</span><span><b>00</b>мин</span><span><b>00</b>сек</span></div>
+</div>
+<div class="hero-actions"><a class="btn btn-accent" href="#awards">К номинациям <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-aside"><strong>8 номинаций</strong><br>Твой голос решает</span></div></div>
+<div class="hero-art"><button class="motion-switch" type="button" aria-label="Остановить вращение шара"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1l11 7-11 7z"/></svg></button><span class="stage-edition">НОВОГОДНЯЯ ПРЕМИЯ</span><span class="stage-year">2026</span><div class="dust" aria-hidden="true"></div><div class="orbit"><i></i></div><div class="orbit"><i></i></div><canvas id="star"></canvas><span class="glint"></span><span class="glint second"></span><span class="art-caption">GYMNASIUM 43 / AWARDS 2026</span><div class="date-seal"><strong>25</strong><span>декабря<br>2026</span></div></div>
 </section>
 <div class="edition-strip"><span>10-е и 11-е классы</span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span class="strip-highlight">Твои люди. Твой выбор.</span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>25 декабря · Омск</span></div>
 <section class="awards" id="awards" aria-labelledby="awardsTitle">
@@ -431,10 +538,33 @@ body.tg-mini{padding-bottom:env(safe-area-inset-bottom,0px)}
 <button type="button" class="close" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><div class="modal-eyebrow" id="modalEyebrow">Твой выбор</div><h2 id="title" tabindex="-1"></h2><p class="modal-description" id="desc"></p>
 <form id="form"><div class="choices" id="choices" role="radiogroup" aria-labelledby="title"></div><p class="ballot-note">Один голос в этой номинации. После отправки изменить выбор нельзя.</p><button class="btn btn-dark" type="button" id="modalLogin" hidden>Ввести код и голосовать</button><button class="btn btn-dark" type="button" id="refreshBallot" hidden>Обновить список</button><button class="btn btn-dark" type="submit" id="submit" disabled>Отдать голос</button><p class="vote-message" role="status" aria-live="polite" id="msg"></p><button class="btn" type="button" id="nextCategory" hidden>Следующая номинация</button></form>
 </dialog>
+<dialog id="desk" aria-labelledby="deskTitle">
+ <div class="desk-head"><div><small>ГИМНАЗИЯ № 43</small><h2 id="deskTitle">Панель организатора</h2></div>
+ <button type="button" aria-label="Закрыть панель" id="exitDesk"><svg class="icon"><use href="#i-close"/></svg></button></div>
+ <div class="desk-main">
+ <div id="deskLine"><strong id="deskPhase">Загружаем сводку…</strong><button id="reloadDesk">Обновить</button></div>
+ <div id="deskTime"></div>
+ <div id="deskStats"></div>
+ <p id="deskHint"></p>
+ <div id="controls" hidden>
+ <button id="switchPoll" class="btn btn-accent"></button>
+ <details id="plan"><summary>Запланировать старт</summary>
+ <label for="scheduleTime">Дата и время в Омске (UTC+6)</label>
+ <input id="scheduleTime" type="datetime-local">
+ <button class="btn btn-quiet" id="schedulePoll">Установить время</button>
+ </details>
+ <button class="btn btn-quiet" id="cancelPoll" hidden>Отменить таймер</button>
+ </div>
+ <div id="approval" hidden><p id="approveText"></p><button class="btn btn-accent" id="accept">Подтвердить</button><button class="btn btn-quiet" id="decline">Назад</button></div>
+ <p id="deskNote" role="status"></p>
+ <h3>Результаты</h3><div id="deskRanks"></div>
+ </div>
+</dialog>
+
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const miniData=new URLSearchParams(location.search).get('mini')==='6'?(new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||window.Telegram?.WebApp?.initData||''):'';
+const miniData=['6','7'].includes(new URLSearchParams(location.search).get('mini'))?(new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||window.Telegram?.WebApp?.initData||''):'';
 if(miniData){
   document.body.classList.add('tg-mini');
   $('#ticketTitle').textContent='Билет в Telegram';
@@ -492,8 +622,8 @@ function updateProgress(){
   $('#completed').hidden=!complete;
   $('#completed strong').textContent=total===data.length?'Все голоса приняты. Спасибо!':'Все доступные голоса приняты. Спасибо!';
   $('#completed p').textContent=total===data.length?'Теперь ждём главный вечер. Увидимся на премии.':'Остальные списки участников появятся позже. Ты сможешь вернуться и проголосовать за них.';
-  $('#voteDock').hidden=!voterCode;
-  document.body.classList.toggle('has-session',!!voterCode);
+  $('#voteDock').hidden=!voterCode||!votingOpen;
+  document.body.classList.toggle('has-session',!!voterCode&&votingOpen);
   $('#continueVoting').disabled=!ready||!votingOpen||complete||total===0;
   $('#continueVoting').innerHTML=complete?'Готово '+icon('check'):'Продолжить '+icon('arrow');
 }
@@ -512,7 +642,7 @@ function cards(){
       const suffix=item[0].match(/ (10|11)-го класса$/);
       b.querySelector('.card-title').textContent=suffix?item[0].slice(0,-suffix[0].length):item[0];
       if(suffix){const small=document.createElement('small');small.textContent=suffix[0].trim();b.querySelector('.card-title').append(small);}
-      b.querySelector('.card-action').textContent=!ready?'Загружаем список':empty?'Список скоро':done?'Твой голос учтён':(i===4?'Пар: ':i===6?'Дуэтов: ':'Участников: ')+item[2].length+(voterCode?' · выбрать':' · посмотреть');
+      b.querySelector('.card-action').textContent=!ready?'Загружаем список':empty?'Список скоро':done?'Твой голос учтён':(i===4?'Пар: ':i===6?'Дуэтов: ':'Участников: ')+item[2].length+(voterCode&&votingOpen?' · выбрать':' · посмотреть');
       b.onclick=()=>openCategory(i);list.append(b);
     }
     section.append(heading,list);grid.append(section);
@@ -578,6 +708,7 @@ function openCategory(i){
   if(!$('#panel').open){$('#panel').showModal();document.documentElement.classList.add('dialog-open');}
   $('#panel').scrollTop=0;
   $('#title').focus({preventScroll:true});
+  if(!still)requestAnimationFrame(()=>{if($('#panel').open)burst43($('#modalEyebrow'))});
 }
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
   filter=button.dataset.filter;
@@ -617,7 +748,7 @@ function applyStatus(result){
   votingOpen=result.open===true;$('#grid').inert=false;$('#access').classList.add('is-connected');
   $('#ticketIcon').setAttribute('href','#i-check');$('#ticketKicker').textContent='Билет активирован';$('#ticketTitle').textContent=miniData?'Ты в списке гостей':'Твой код принят';
   $('#ticketHint').textContent=votingOpen?'Всё готово. Выбирай своих фаворитов в номинациях ниже.':'Билет на месте. Голосовать можно будет после открытия.';
-  accessMessage(votingOpen?'Можно голосовать. Выбирай номинацию ниже.':'Голосование закрыто. Нажми «Обновить статус», когда оно откроется.',votingOpen?'success':'neutral');
+  accessMessage(votingOpen?'Можно голосовать. Выбирай номинацию ниже.':'Голосование закрыто. Статус обновится автоматически.',votingOpen?'success':'neutral');
   $('#connect').textContent='Обновить статус';$('#logout').hidden=false;$('#voterCode').disabled=true;cards();
 }
 $('#codeForm').onsubmit=e=>{e.preventDefault();checkCode(miniData?'telegram':voterCode||$('#voterCode').value.trim());};
@@ -659,7 +790,7 @@ $('#form').onsubmit=async e=>{
     if(response.status===423){
       votingOpen=false;accessMessage('Голосование закрыто.','neutral');$('#ticketHint').textContent='Голосование сейчас закрыто.';updateProgress();
     }
-    if(saved)voteMessage('Голос принят. Спасибо за твой выбор!','success');
+    if(saved){voteMessage('Голос принят. Спасибо за твой выбор!','success');burst43($('#submit'),true);tap43('ok')}
     else if(response.status===409)voteMessage('В этой номинации голос уже принят. Повторный голос не добавлен.','success');
     else voteMessage(result.error||'Не удалось сохранить голос. Попробуй ещё раз.','error');
   }catch{voteMessage('Нет ответа от сервера. Повтори отправку: второй голос не будет засчитан.','error');}
@@ -708,7 +839,7 @@ function drawDiscoBall(t){
   c.strokeStyle='#c2a16a55';c.lineWidth=.6;c.beginPath();c.moveTo(x,0);c.lineTo(x,y-r-10);c.stroke();
   c.fillStyle='#b29562';c.fillRect(x-r*.065,y-r-8,r*.13,12);
   c.save();c.translate(x,y);c.rotate(-.16);
-  const rows=27,cols=43,step=Math.PI/cols,phase=t*2.15,shift=phase%1,offset=Math.floor(phase);
+  const rows=27,cols=43,step=Math.PI/cols,phase=t*3.85,shift=phase%1,offset=Math.floor(phase);
   const gleam=-.32+.14*Math.sin(t*.84),gy=-.27+.06*Math.sin(t*1.12),gz=Math.sqrt(1-gleam*gleam-gy*gy);
   const meridians=[];
   for(let col=-1;col<=cols;col++){
@@ -748,7 +879,7 @@ function drawDiscoBall(t){
 }
 const stage=$('.hero-art'),motionSwitch=$('.motion-switch');
 let still=motionPref.matches,visibleBall=true,elapsed=0,lastPaint=0,paintFrame=0;
-function canRotate(){return !still&&visibleBall&&!document.hidden&&!$('#panel').open}
+function canRotate(){return !still&&visibleBall&&!document.hidden&&!$('#panel').open&&!desk.open}
 function spin(now){
   if(!canRotate()){paintFrame=0;return;}
   if(now-lastPaint>=32){
@@ -760,7 +891,7 @@ function spin(now){
 }
 function syncBall(){
   cancelAnimationFrame(paintFrame);lastPaint=0;
-  stage.classList.toggle('is-still',still);
+  stage.classList.toggle('is-still',still);document.body.classList.toggle('paused',still);
   motionSwitch.setAttribute('aria-label',still?'Включить вращение шара':'Остановить вращение шара');
   if(visibleBall&&!document.hidden)drawDiscoBall(elapsed);
   if(canRotate())paintFrame=requestAnimationFrame(spin);
@@ -771,6 +902,174 @@ document.addEventListener('visibilitychange',syncBall);
 window.addEventListener('resize',syncBall);
 new MutationObserver(syncBall).observe($('#panel'),{attributes:true,attributeFilter:['open']});
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visibleBall=entry.isIntersecting;syncBall()}).observe(stage);
+const desk=$('#desk'),curtain=$('#curtain');
+const omskDate=stamp=>new Date(stamp).toLocaleString('ru-RU',{timeZone:'Asia/Omsk',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · Омск';
+let clockState=null,clockStart=0,clockBusy=false,nextSync=0;
+function tap43(type){
+  if(!miniData||motionPref.matches)return;
+  try{const h=window.Telegram?.WebApp?.HapticFeedback;if(type==='ok')h?.notificationOccurred('success');else h?.impactOccurred('light')}catch{}
+}
+function burst43(target,big=false){
+  if(still||!target)return;
+  const rect=target.getBoundingClientRect(),root=target.closest('dialog')||document.body;
+  const x=big?innerWidth/2:rect.left+rect.width/2,y=Math.min(innerHeight-12,rect.top+rect.height/2);
+  for(let i=0;i<(big?36:12);i++){
+    const bit=document.createElement('span'),angle=Math.PI*2*Math.random(),r=30+Math.random()*(big?200:52);
+    bit.className='gala-bit';bit.ariaHidden='true';bit.textContent=i%3?'✦':'✧';
+    bit.style.cssText='left:'+x+'px;top:'+y+'px;color:'+(root===document.body?'#ffe5ac':i%2?'#b78227':'#895121');
+    root.append(bit);
+    const dx=Math.cos(angle)*r,dy=Math.sin(angle)*r-(big?95:12);
+    const move=(t,g)=>'translate('+dx*t+'px,'+(dy*t+g)+'px) rotate('+Math.round(140*t)+'deg) scale('+(1.15-t)+')';
+    const anim=bit.animate([{transform:'scale(.3)',opacity:0},{transform:move(.25,0),opacity:1,offset:.2},{transform:move(1,big?120:28),opacity:0}],{duration:(big?900:500)+Math.random()*320,easing:'ease-out'});
+    anim.onfinish=()=>bit.remove();
+  }
+}
+function tickClock(){
+  if(!clockState||clockState.phase!=='scheduled'||document.hidden)return;
+  const seconds=Math.max(0,Math.ceil((clockState.startsAt-clockState.now-performance.now()+clockStart)/1000));
+  const parts=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+  document.querySelectorAll('#clockFace b').forEach((el,i)=>{
+    const text=String(parts[i]).padStart(2,'0');
+    if(el.textContent===text)return;
+    el.textContent=text;
+    if(!still)el.animate([{transform:'perspective(130px) rotateX(-62deg)',opacity:.55},{transform:'none',opacity:1}],{duration:340,easing:'ease-out'});
+  });
+  if(!seconds&&performance.now()>nextSync)syncClock();
+}
+function renderClock(current){
+  if(!['live','ended','waiting','scheduled'].includes(current.phase))return;
+  if(clockState&&clockState.now>current.now)return;
+  const old=clockState;clockState={phase:current.phase,now:current.now,startsAt:current.startsAt};clockStart=performance.now();
+  const live=current.phase==='live',scheduled=current.phase==='scheduled';
+  curtain.dataset.phase=current.phase;
+  $('#clockFace').hidden=!scheduled;
+  $('#clockTitle').textContent=live?'Голосование открыто':current.phase==='ended'?'Голосование завершено':scheduled?'До старта':'Старт голосования';
+  $('#clockHint').textContent=live?'Выбирай своих героев':current.phase==='ended'?'До встречи на премии':scheduled?omskDate(current.startsAt):'Время объявим позже';
+  $('.hero-actions a').firstChild.textContent=live?'Голосовать ':'К номинациям ';
+  tickClock();
+  if(old&&old.phase!==current.phase&&live&&!desk.open){burst43(curtain,true);tap43('ok')}
+  if(!pending&&ready&&voterCode&&votingOpen!==live){
+    votingOpen=live;
+    $('#ticketHint').textContent=live?'Выбирай своих фаворитов.':'Билет на месте.';
+    accessMessage(live?'Голосование открыто. Выбирай номинацию.':current.phase==='ended'?'Голосование завершено.':'Ждём старта. Статус обновится автоматически.',live?'success':'neutral');
+    cards();
+    if($('#panel').open)openCategory(active);
+  }
+}
+async function syncClock(){
+  if(document.hidden||clockBusy)return;
+  clockBusy=true;
+  try{
+    const {response,result}=await request('/api/clock');
+    if(!response.ok)throw Error();
+    renderClock(result);
+  }catch{
+    if(!clockState||performance.now()-clockStart>30000){
+      $('#clockTitle').textContent='Нет связи с сервером';$('#clockHint').textContent='Проверяем ещё раз…';$('#clockFace').hidden=true;
+    }
+  }finally{clockBusy=false;nextSync=performance.now()+1500}
+}
+const auth43=async(action,options={})=>{
+  const {response,result}=await request('/api/organizer',{initData:miniData,action,...options});
+  if(!response.ok){if(response.status===401||response.status===403){desk.close();$('#ownerBtn').hidden=true;$('#deskRanks').replaceChildren();$('#deskStats').replaceChildren()}throw Error(result.error||'Обнови панель.')}
+  return result;
+};
+let report43=null,confirm43='',working43=false;
+function displayReport(info){
+  report43=info;renderClock(info);
+  $('#deskPhase').textContent={live:'Голосование открыто',waiting:'Ждём старта',ended:'Голосование завершено',scheduled:'Старт по таймеру'}[info.phase];
+  $('#deskTime').textContent=info.startsAt?omskDate(info.startsAt):'Обновлено в '+new Date(info.now).toLocaleTimeString('ru-RU',{timeZone:'Asia/Omsk'})+' · Омск';
+  const stats=$('#deskStats');stats.replaceChildren();
+  for(const [title,count] of [['Проголосовали',info.participants],['Всего голосов',info.votes],['Выдано билетов',info.issued],['Заполнили весь билет',info.complete]]){
+    const row=document.createElement('div'),num=document.createElement('b');num.textContent=count;row.append(num,title);stats.append(row);
+  }
+  const available=info.categories.filter(c=>c.candidates.length).length;
+  $('#deskHint').textContent='Списков готово: '+available+' из '+info.categories.length+'. Подписок: '+info.subscribers+'.';
+  $('#controls').hidden=false;
+  $('#switchPoll').textContent=info.phase==='live'?'Остановить голосование':'Открыть сейчас';
+  $('#plan').hidden=info.phase==='live';$('#cancelPoll').hidden=!info.startsAt;
+  $('#plan summary').textContent=info.startsAt?'Изменить время старта':'Запланировать старт';
+  const ranks=$('#deskRanks'),expanded=[...ranks.children].map(c=>c.open);ranks.replaceChildren();
+  info.categories.forEach((cat,i)=>{
+    const block=document.createElement('details'),head=document.createElement('summary'),badge=document.createElement('span');
+    const total=cat.candidates.reduce((n,c)=>n+c.votes,0);
+    badge.textContent=cat.candidates.length?total:'Скоро';head.append(badge,cat.name);block.append(head);block.open=expanded[i]??false;
+    if(!cat.candidates.length)block.append('Список пока пуст.');
+    for(const c of cat.candidates){
+      const p=document.createElement('p'),value=document.createElement('b'),percent=total?Math.round(c.votes*100/total):0;
+      value.textContent=c.votes+' · '+percent+'%';p.style.setProperty('--share',percent+'%');p.append(c.name,value);block.append(p);
+    }
+    ranks.append(block);
+  });
+}
+async function runDesk(task){
+  if(working43)return;
+  working43=true;$('#deskNote').textContent='';
+  const buttons=[...desk.querySelectorAll('button:not(#exitDesk)')];buttons.forEach(b=>b.disabled=true);
+  try{await task()}catch(e){$('#deskNote').textContent=e.name==='AbortError'?'Нет ответа. Обнови статистику.':e.message}
+  finally{working43=false;buttons.forEach(b=>b.disabled=false)}
+}
+function refreshDesk(){return runDesk(async()=>{
+  const info=await auth43('report');
+  confirm43='';$('#approval').hidden=true;displayReport(info);
+})}
+function openDesk(){
+  if($('#ownerBtn').hidden)return;
+  desk.showModal();desk.scrollTop=0;$('#controls').hidden=true;$('#approval').hidden=true;refreshDesk();
+}
+function propose(operation,at){
+  if(!report43)return;
+  runDesk(async()=>{
+    const {phase,startsAt}=report43;
+    const pending=await auth43('prepare',{operation,at,phase,startsAt});
+    if(!desk.open)return;
+    confirm43=pending.nonce;$('#approval').hidden=false;$('#controls').hidden=true;
+    $('#approveText').textContent=({start:'Открыть голосование сейчас? Подписавшиеся получат уведомление. Таймер сбросится.',stop:'Завершить голосование? Принятые голоса сохранятся.',cancel:'Отменить запуск по таймеру? Голосование останется закрытым.',schedule:'Открыть голосование автоматически '+(at?omskDate(at):'')+'? Подписавшиеся получат уведомление.'})[operation];
+    $('#approval').scrollIntoView({block:'nearest'});
+  });
+}
+$('#accept').onclick=()=>runDesk(async()=>{
+  const nonce=confirm43;confirm43='';$('#approval').hidden=true;
+  const info=await auth43('confirm',{nonce});displayReport(info);tap43('ok');$('#deskNote').textContent='Сохранено.';desk.scrollTop=0;
+});
+$('#decline').onclick=refreshDesk;
+$('#switchPoll').onclick=()=>propose(report43.phase==='live'?'stop':'start');
+$('#cancelPoll').onclick=()=>propose('cancel');
+$('#schedulePoll').onclick=()=>{
+  const at=Date.parse($('#scheduleTime').value+'+06:00');
+  if(!Number.isFinite(at)){$('#deskNote').textContent='Выбери дату и время по Омску.';return}
+  propose('schedule',at);
+};
+$('#ownerBtn').onclick=openDesk;$('#reloadDesk').onclick=refreshDesk;
+$('#exitDesk').onclick=()=>desk.close();
+desk.onclose=()=>{confirm43='';syncClock()};
+desk.addEventListener('cancel',e=>{if(working43)e.preventDefault()});
+new MutationObserver(syncBall).observe(desk,{attributes:true,attributeFilter:['open']});
+async function findOrganizer(){
+  if(!miniData)return;
+  try{
+    const {admin}=await auth43('role');$('#ownerBtn').hidden=!admin;
+    if(admin&&new URLSearchParams(location.search).get('panel')==='1'&&!desk.open)openDesk();
+  }catch{if(new URLSearchParams(location.search).has('panel'))accessMessage('Панель недоступна. Открой /admin в боте ещё раз.','error')}
+}
+const dust=$('.dust');
+for(let i=0;i<53;i++){
+  const mote=document.createElement('i'),size=1+i%3;
+  mote.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*98+'%;top:'+Math.random()*105+'%;animation-delay:-'+Math.random()*12+'s;animation-duration:'+(3+Math.random()*5)+'s';
+  dust.append(mote);
+}
+$('#choices').addEventListener('change',e=>burst43(e.target));
+$('#grid').addEventListener('click',e=>{if(e.target.closest('.card:enabled'))tap43('light')});
+$('#star').addEventListener('click',e=>{
+  if(still)return;
+  burst43(e.target,true);tap43('light');
+  e.target.animate([{scale:1},{scale:1.09,rotate:'4deg'},{scale:1,rotate:'0deg'}],{duration:620,easing:'ease-out'});
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncClock();if(desk.open&&!confirm43)refreshDesk()}});
+setInterval(()=>{if(!document.hidden){if(desk.open&&!confirm43)refreshDesk();else syncClock()}},15000);
+setInterval(tickClock,500);
+syncClock();findOrganizer();
+
 cards();loadCategories();syncBall();
 </script>
 </body>

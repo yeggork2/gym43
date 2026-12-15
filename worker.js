@@ -20,7 +20,8 @@ const CATEGORIES = [
       "София Крючкова",
       "Александра Федотовская",
       "Агата Майстришина",
-      "Валерия Сербиновская"
+      "Валерия Сербиновская",
+      "Таисия Литвиненко"
     ]
   ],
   [
@@ -41,7 +42,6 @@ const CATEGORIES = [
       "Вячеслав Гаманов и Ксения Бочкова",
       "Константин Курбатов и Елизавета Долгая",
       "Владимир Горин и Лиза Коротчик",
-      "Артем Иванов и Екатерина Караваева",
       "Егор Сергеев и Агата Майстришина"
     ]
   ],
@@ -70,14 +70,17 @@ const CATEGORIES = [
       "Полина Ларченко",
       "Александр Ротарь",
       "Константин Курбатов",
-      "Као Хань Хоанг Минь"
+      "Као Хань Хоанг Минь",
+      "София Крючкова"
     ]
   ]
 ];
+// The former fifth pair withdrew. Reserve its storage slot, including for future additions.
+function storedCandidate(i,j){return i===4 && j>=4 ? j+1 : j}
 const ADMIN_HTML = "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Гимназия 43 · Управление</title><style>body{background:#151312;color:#fff4e3;font:16px/1.5 system-ui;max-width:760px;margin:36px auto;padding:0 18px}button,input,textarea{font:inherit;padding:12px;border:1px solid #76503a;border-radius:6px;margin:4px}button{background:#ff985c;color:#21120c;font-weight:700;cursor:pointer}input,textarea{background:#211915;color:white}#token{width:min(90%,420px)}textarea{width:95%;min-height:180px}pre{white-space:pre-wrap;overflow-wrap:anywhere}h1{font-size:28px}</style><h1>Гимназия 43 · Управление голосованием</h1><p>Введите секрет ADMIN_TOKEN из настроек Worker. Он не сохраняется в браузере.</p><input id=\"token\" type=\"password\" placeholder=\"Секрет организатора\" autocomplete=\"off\"><div><button id=\"init\">Настроить базу</button><button id=\"open\">Открыть</button><button id=\"close\">Закрыть</button><button id=\"results\">Результаты</button></div><h2>Telegram-бот</h2><p>После настройки секретов TELEGRAM_TOKEN и TELEGRAM_KEY нажми «Подключить бота». Полученную общую ссылку отправь только в школьные чаты.</p><button id=\"telegram\">Подключить бота / получить ссылку</button><button id=\"reset\" style=\"background:#ae442b;color:white\">Сбросить тестовые данные</button><p>Сброс удаляет ВСЕ коды и голоса. Только до начала настоящего голосования. Сначала закрой голосование.</p><h2>Управление из Telegram</h2><p>Создай личную ссылку и открой её в своём Telegram. Она действует 5 минут и даёт доступ к статистике, результатам, открытию и закрытию голосования. Не передавай её другим.</p><button id=\"tg-admin\">Подключить мою Telegram-панель</button><button id=\"tg-unlink\">Отключить Telegram-панель</button><button id=\"tg-profile\">Обновить меню бота</button><p><a id=\"telegramAdminLink\" hidden target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#ffcb98\">Открыть личную ссылку в Telegram</a></p><h2>Коды</h2><input id=\"n\" type=\"number\" min=\"1\" max=\"220\" value=\"2\"><button id=\"generate\">Создать коды</button><p>Сохраните выданные коды сразу. Они не показываются повторно. Раздавайте их случайно, без списка имён.</p><textarea id=\"codes\" readonly placeholder=\"Здесь появятся коды\"></textarea><button id=\"save\">Скачать TXT</button><pre id=\"out\" role=\"status\"></pre><script>\nconst $=s=>document.getElementById(s);\nlet busy=false;\nasync function call(action,body={}){if(busy)return;busy=true;$('telegramAdminLink').hidden=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);$('out').textContent='Запрос…';try{const r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('token').value},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||'Ошибка');if(d.link){$('telegramAdminLink').href=d.link;$('telegramAdminLink').hidden=false;}if(d.codes){$('codes').value=d.codes.join('\\n');$('out').textContent='Создано кодов: '+d.codes.length;}else if(d.categories){$('out').textContent='Голосование: '+(d.open?'открыто':'закрыто')+'\\nВыдано кодов: '+d.issued+'\\nПроголосовало хотя бы раз: '+d.participants+'\\n\\n'+d.categories.map(c=>c.name+'\\n'+c.candidates.map(x=>x.name+': '+x.votes).join('\\n')).join('\\n\\n');}else{$('out').textContent=d.message||'Готово';}}catch(e){$('out').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}\n$('telegram').onclick=()=>call('telegram');$('tg-admin').onclick=()=>call('telegram-admin');$('tg-unlink').onclick=()=>call('telegram-admin-revoke');$('tg-profile').onclick=()=>call('telegram-profile');$('reset').onclick=()=>{if(prompt('Будут безвозвратно удалены ВСЕ коды и голоса, включая настоящие. Если это только тест, введи RESET:')==='RESET')call('reset',{confirm:'RESET'});};$('init').onclick=()=>call('init');$('open').onclick=()=>call('state',{open:true});$('close').onclick=()=>call('state',{open:false});$('results').onclick=()=>call('results');$('generate').onclick=()=>{if($('codes').value&&!confirm('Предыдущие коды сохранены?'))return;call('codes',{count:Number($('n').value)});};$('save').onclick=()=>{if(!$('codes').value)return;const u=URL.createObjectURL(new Blob([$('codes').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='gym43-private-codes.txt';a.click();URL.revokeObjectURL(u);};</script></html>";
 
 const EDITION = 'dec25-live-v1';
-const VERSION = 'awards-mini-v6';
+const VERSION = 'awards-mini-v7';
 const SITE = 'https://yeggork2.github.io';
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 // Keep legacy test rows intact; live ballots and totals are isolated by edition.
@@ -121,9 +124,67 @@ async function adminOK(request,env){
   const a=await digest(auth.slice(7)),b=await digest(token);
   let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
-async function isOpen(db){
-  const row=await db.prepare("SELECT value FROM settings WHERE key='open'").first();
-  return row?.value==='1';
+// One atomic state. 0 = waiting, at:<UTC ms> = scheduled, 1 = live, ended = stopped.
+async function election(db){
+  let state=await getSetting(db,'open');
+  if(state?.startsWith('at:') && Number(state.slice(3))<=Date.now()){
+    await db.prepare("UPDATE settings SET value='1' WHERE key='open' AND value=?").bind(state).run();
+    state=await getSetting(db,'open');
+  }
+  return state;
+}
+async function isOpen(db){return (await election(db))==='1'}
+function clockInfo(state){
+  return {phase:state==='1'?'live':state==='ended'?'ended':state?.startsWith('at:')?'scheduled':'waiting',
+    startsAt:state?.startsWith('at:')?Number(state.slice(3)):null,now:Date.now()};
+}
+async function organizerReport(db){
+  const [rows,issued,people,subscriptions,state]=await db.batch([
+    db.prepare('SELECT category,candidate,votes FROM election_vote_counts WHERE edition=?').bind(EDITION),
+    db.prepare('SELECT COUNT(*) AS n FROM codes'),
+    db.prepare('SELECT COUNT(*) AS n,COALESCE(SUM(t=?),0) AS complete FROM (SELECT COUNT(*) AS t FROM election_used_codes WHERE edition=? GROUP BY code)').bind(CATEGORIES.filter(c=>c[2].length).length,EDITION),
+    db.prepare("SELECT COUNT(*) AS n FROM telegram_subscriptions WHERE edition=? AND epoch=(SELECT value FROM settings WHERE key='tg_epoch') AND delivered_at IS NULL").bind(EDITION),
+    db.prepare("SELECT value FROM settings WHERE key='open'")
+  ]);
+  const counts=new Map(rows.results.map(x=>[x.category+':'+x.candidate,x.votes]));
+  return {...clockInfo(state.results[0].value),issued:issued.results[0].n,participants:people.results[0].n,
+    complete:people.results[0].complete,subscribers:subscriptions.results[0].n,
+    votes:rows.results.reduce((n,r)=>n+r.votes,0),
+    categories:CATEGORIES.map(([name,,list],i)=>({name,candidates:list.map((name,j)=>({name,votes:counts.get(i+':'+storedCandidate(i,j))||0})).sort((a,b)=>b.votes-a.votes)}))};
+}
+async function organizerAPI(env,ctx,body,reply,error){
+  const id=await miniUser(env,body.initData);
+  if(!id)return error('Открой премию заново через Telegram.',401);
+  const admin=await isTelegramAdmin(env,id);
+  if(body.action==='role')return reply({admin});
+  if(!admin)return error('Только для организатора.',403);
+  const db=env.DB;
+  await ensureBotSchema(db);
+  const state=await election(db);
+  if(body.action==='report')return reply(await organizerReport(db));
+  if(body.action==='prepare'){
+    const {operation,at}=body;
+    const valid=operation==='start'&&state!=='1'||operation==='stop'&&state==='1'||
+      operation==='cancel'&&state.startsWith('at:')||operation==='schedule'&&state!=='1';
+    if(!valid||body.phase!==clockInfo(state).phase||body.startsAt!==clockInfo(state).startsAt)return error('Статус изменился. Обнови панель.',409);
+    if(operation==='schedule'&&(!Number.isSafeInteger(at)||at<Date.now()+30000||at>Date.now()+366*86400000))return error('Выбери время в пределах года, минимум через 30 секунд.',400);
+    const target=operation==='schedule'?'at:'+at:operation==='start'?'1':operation==='stop'?'ended':'0';
+    const nonce=hex(crypto.getRandomValues(new Uint8Array(20)));
+    await putSetting(db,'organizer_pending',JSON.stringify({id,state,target,nonce,expires:Date.now()+90000}));
+    return reply({nonce,...clockInfo(target)});
+  }
+  if(body.action!=='confirm')return error('Нет такого действия.',400);
+  const raw=await getSetting(db,'organizer_pending'),p=tgAdminParse(raw);
+  if(!p||p.id!==id||p.nonce!==body.nonce||p.expires<=Date.now()||p.state!==state||
+    (p.target.startsWith('at:')&&Number(p.target.slice(3))<=Date.now()))return error('Подтверждение устарело. Обнови панель.',409);
+  const [write]=await db.batch([
+    db.prepare("UPDATE settings SET value=? WHERE key='open' AND value=? AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_user_id' AND value=?) AND EXISTS (SELECT 1 FROM settings WHERE key='organizer_pending' AND value=? AND json_extract(value,'$.expires')>"+TG_ADMIN_NOW_SQL+")").bind(p.target,p.state,String(id),raw),
+    db.prepare("DELETE FROM settings WHERE key='tg_admin_action' AND EXISTS (SELECT 1 FROM settings WHERE key='organizer_pending' AND value=?)").bind(raw),
+    db.prepare("DELETE FROM settings WHERE key='organizer_pending' AND value=?").bind(raw)
+  ]);
+  if(write.meta.changes!==1)return error('Статус изменился. Обнови панель.',409);
+  if(p.target==='1')background(ctx,drainNotifications(env));
+  return reply(await organizerReport(db));
 }
 async function used(db,code){
   const r=await db.prepare('SELECT category FROM election_used_codes WHERE edition=? AND code=? ORDER BY category').bind(EDITION,code).all();
@@ -213,14 +274,14 @@ async function telegramSetup(env,origin){
   const botLink='https://t.me/'+me.username+'?start='+invite;
   return {message:'Бот подключён: @'+me.username+'\n\nОбщая ссылка для школьных чатов:\n'+botLink+'\n\n'+(groups.length?'Выдача только участникам '+groups.length+' разрешённых чатов.':'Режим закрытой ссылки: любой получивший приглашение может получить один код на Telegram-аккаунт. Не публикуй ссылку открыто.')+'\nЛимит кодов: '+TELEGRAM_LIMIT+'.'};
 }
-const BOT_VERSION = 'awards-mini-v6';
-const MINI_URL=VOTING_SITE+'?mini=6';
+const BOT_VERSION = 'awards-mini-v7';
+const MINI_URL=VOTING_SITE+'?mini=7';
 const BOT_COMMANDS = [
   {command:'start',description:'Открыть премию'},
   {command:'code',description:'Билет для другого устройства'},
   {command:'help',description:'Помощь'}
 ];
-const BOT_DESCRIPTION = 'Этот вечер. Твои герои. ✦\n\n25 декабря в гимназии № 43 объявим победителей новогодней премии.\n\nОткрой приглашение из школьного чата и выбери своих фаворитов прямо в Telegram.\n\nДинастия 11-х классов';
+const BOT_DESCRIPTION = 'Этот вечер. Твои герои. ✦\n\n25 декабря в гимназии № 43 объявим победителей новогодней премии.\n\nНажми «Старт», чтобы посмотреть номинации. Для голосования зайди по приглашению из школьного чата.\n\nДинастия 11-х классов';
 const BOT_SHORT_DESCRIPTION = 'Новогодняя премия гимназии № 43 · 25 декабря · Омск. Голосуй прямо в Telegram.';
 const BOT_SCHEMA = 'CREATE TABLE IF NOT EXISTS telegram_subscriptions (chat_id TEXT PRIMARY KEY NOT NULL, epoch TEXT NOT NULL, edition TEXT NOT NULL, created_at INTEGER NOT NULL, delivered_at INTEGER, lease_until INTEGER NOT NULL DEFAULT 0, lease_token TEXT NOT NULL DEFAULT \'\', retry_at INTEGER NOT NULL DEFAULT 0)';
 const botSchemaReady=new WeakMap();
@@ -243,10 +304,15 @@ async function ensureBotPresentation(env){
     if(await getSetting(env.DB,'tg_presentation_version')===BOT_VERSION)return;
     await telegramCall(env,'setMyCommands',{commands:BOT_COMMANDS});
     await telegramCall(env,'setMyDescription',{description:BOT_DESCRIPTION});
+    await telegramCall(env,'setMyDescription',{description:BOT_DESCRIPTION,language_code:'ru'});
     await telegramCall(env,'setMyShortDescription',{short_description:BOT_SHORT_DESCRIPTION});
     await telegramCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'Премия',web_app:{url:MINI_URL}}});
     const me=await telegramCall(env,'getMe');
     if(typeof me.username==='string'&&/^[A-Za-z0-9_]{5,32}$/.test(me.username))await putSetting(env.DB,'tg_bot_username',me.username);
+    for(const language_code of ['', 'ru']){
+      const saved=await telegramCall(env,'getMyDescription',{language_code});
+      if(saved.description!==BOT_DESCRIPTION)throw Error('Description not synced');
+    }
     await putSetting(env.DB,'tg_presentation_version',BOT_VERSION);
   })();
   try{await presentationFlight;}catch{presentationRetryAt=Date.now()+60000;}finally{presentationFlight=null;}
@@ -292,18 +358,12 @@ async function showBotMenu(env,m,identity){
     open?'Твой билет активен. Выбирай, кого мы позовём на сцену 25 декабря.':'Твой билет уже здесь. Пока голосование закрыто, знакомься с номинантами.';
   const caption=[title,hint,'<i>Династия 11-х классов</i>'].join('\n\n');
   const reply_markup=voteKeyboard();
-  let post;
+  if(await isTelegramAdmin(env,m.from.id))reply_markup.inline_keyboard.push([{text:'Панель организатора',web_app:{url:MINI_URL+'&panel=1'}}]);
   try{
-    post=await telegramCall(env,'sendPhoto',{chat_id,photo:VOTING_SITE+'invite.jpg',caption,parse_mode:'HTML',reply_markup:botMenu()});
+    await telegramCall(env,'sendPhoto',{chat_id,photo:VOTING_SITE+'invite.jpg',caption,parse_mode:'HTML',reply_markup});
   }catch(e){
     if(e.telegramStatus===403)return;
-    if(e.telegramStatus!==400)throw e;
-    post=await telegramCall(env,'sendMessage',{chat_id,text:caption,parse_mode:'HTML',reply_markup:botMenu()});
-  }
-  try{
-    await telegramCall(env,'editMessageReplyMarkup',{chat_id,message_id:post.message_id,reply_markup});
-  }catch(e){
-    if(e.telegramStatus!==403)await tgSend(env,chat_id,'✦  Твои герои',reply_markup);
+    await tgSend(env,chat_id,caption,reply_markup);
   }
 }
 async function requireSchoolInvite(env,chatId){
@@ -453,7 +513,7 @@ async function createTelegramAdminLink(env){
   return {link,message:'Эта личная ссылка даст твоему Telegram-аккаунту доступ к управлению голосованием. Открой её только сам. Она действует 5 минут и сработает один раз.\n\n'+link};
 }
 async function revokeTelegramAdmin(env){
-  await env.DB.batch(['tg_admin_user_id','tg_admin_link','tg_admin_action'].map(key=>env.DB.prepare('DELETE FROM settings WHERE key=?').bind(key)));
+  await env.DB.batch(['tg_admin_user_id','tg_admin_link','tg_admin_action','organizer_pending'].map(key=>env.DB.prepare('DELETE FROM settings WHERE key=?').bind(key)));
   return {message:'Telegram-панель организатора отключена. Неподтверждённые ссылки и действия отменены.'};
 }
 async function tgAdminClaim(env,m,payload){
@@ -503,7 +563,7 @@ async function tgAdminShowResults(env,chatId){
   CATEGORIES.forEach((category,i)=>{
     lines.push('\n<b>'+tgAdminEscape(category[0],120)+'</b>');
     if(!category[2].length)lines.push('Номинанты пока не добавлены.');
-    else category[2].forEach((name,j)=>lines.push('• '+tgAdminEscape(name)+' · '+(counts.get(i+':'+j)||0)));
+    else category[2].forEach((name,j)=>lines.push('• '+tgAdminEscape(name)+' · '+(counts.get(i+':'+storedCandidate(i,j))||0)));
   });
   const chunks=[];let chunk='';
   for(const line of lines){
@@ -520,12 +580,12 @@ async function tgAdminRequestState(env,m,open){
   if(!Number.isSafeInteger(m.message_id)||m.message_id<=0){
     await tgSend(env,m.chat.id,'Не удалось подготовить подтверждение. Отправь команду ещё раз.',tgAdminKeyboard());return;
   }
-  const current=await isOpen(env.DB);
+  const before=await election(env.DB),current=before==='1';
   if(current===open){
     await tgAdminCancelAction(env,m.from.id);
     await tgSend(env,m.chat.id,open?'Голосование уже открыто.':'Голосование уже закрыто.',tgAdminKeyboard());return;
   }
-  const action={owner:String(m.from.id),action:open?'open':'close',expiresAt:Date.now()+TG_ADMIN_ACTION_TTL_MS,requestMessageId:m.message_id,expectedOpen:current};
+  const action={owner:String(m.from.id),action:open?'open':'close',expiresAt:Date.now()+TG_ADMIN_ACTION_TTL_MS,requestMessageId:m.message_id,before,expectedOpen:current};
   await putSetting(env.DB,'tg_admin_action',JSON.stringify(action));
   const text=open?'<b>Открыть голосование?</b>\n\nУченики смогут отправлять голоса на сайте. Подписавшимся на уведомление начнут приходить сообщения об открытии.':'<b>Закрыть голосование?</b>\n\nНовые голоса перестанут приниматься. Все уже принятые голоса сохранятся.';
   await tgSend(env,m.chat.id,text+'\n\nПодтверждение действует 90 секунд.',tgAdminConfirmKeyboard(open));
@@ -537,10 +597,11 @@ async function tgAdminConfirmState(env,m,open,ctx){
   if(!pending||pending.owner!==owner||pending.action!==(open?'open':'close')||pending.expectedOpen!==!open||!Number.isFinite(pending.expiresAt)||pending.expiresAt<=Date.now()||!Number.isSafeInteger(pending.requestMessageId)||!Number.isSafeInteger(m.message_id)||m.message_id<=pending.requestMessageId){
     await tgSend(env,m.chat.id,'Подтверждение устарело или действие уже выполнено. Начни действие заново в панели организатора.',tgAdminKeyboard());return;
   }
-  const target=open?'1':'0',expected=pending.expectedOpen?'1':'0';
+  const target=open?'1':'ended',expected=pending.before??(pending.expectedOpen?'1':'0');
   // State change and one-time consumption are one transaction. Recheck owner in SQL.
   const result=await env.DB.batch([
     env.DB.prepare("INSERT INTO settings(key,value) SELECT 'open',? WHERE EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_action' AND value=? AND json_extract(value,'$.expiresAt')>"+TG_ADMIN_NOW_SQL+") AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_user_id' AND value=?) AND COALESCE((SELECT value FROM settings WHERE key='open'),'0')=? ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(target,raw,owner,expected),
+    env.DB.prepare("DELETE FROM settings WHERE key='organizer_pending' AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_action' AND value=?)").bind(raw),
     env.DB.prepare("DELETE FROM settings WHERE key='tg_admin_action' AND value=? AND EXISTS (SELECT 1 FROM settings WHERE key='tg_admin_user_id' AND value=?)").bind(raw,owner)
   ]);
   if(Number(result[0]?.meta?.changes)!==1){
@@ -576,7 +637,8 @@ async function handleBotAdmin(env,m,cmd,args,ctx){
   }
   if(cmd==='/admin'){
     await tgAdminCancelAction(env,m.from.id);
-    await tgSend(env,m.chat.id,'<b>Панель организатора</b>\n\nГолосование: '+(await isOpen(env.DB)?'открыто':'закрыто')+'.\nВыбери действие ниже.',tgAdminKeyboard());return true;
+    const info=await organizerReport(env.DB);
+    await tgSend(env,m.chat.id,'<b>Панель организатора</b>\n\nПроголосовали: '+info.participants+'\nГолосов: '+info.votes+'\nБилетов: '+info.issued,{inline_keyboard:[[{text:'Управлять премией',web_app:{url:MINI_URL+'&panel=1'}}]]});return true;
   }
   if(cmd==='/stats'){await tgAdminShowStats(env,m.chat.id);return true;}
   if(cmd==='/results'){await tgAdminShowResults(env,m.chat.id);return true;}
@@ -613,6 +675,9 @@ export default {
         const r=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('codes','used_codes','vote_counts','settings','election_used_codes','election_vote_counts') ORDER BY name").all();
         return reply({ok:r.results.length===6,version:VERSION,edition:EDITION,revision:await catalogueRevision(),tables:r.results.map(x=>x.name),bot:{version:BOT_VERSION,profileReady:await getSetting(env.DB,'tg_presentation_version')===BOT_VERSION,schedulerLastRun:await getSetting(env.DB,'tg_cron_last_at')}});
       }
+      if(request.method==='GET'&&path==='/api/clock'){
+        return reply(clockInfo(await election(env.DB)));
+      }
       if(request.method==='GET'&&path==='/api/ballot')return reply({edition:EDITION,revision:await catalogueRevision(),categories:CATEGORIES});
       if(request.method==='GET'&&path==='/api/categories')return reply(CATEGORIES);
       if(request.method!=='POST')return error('Маршрут не найден',404);
@@ -622,6 +687,7 @@ export default {
       let body;try{body=JSON.parse(raw);}catch{return error('Некорректный запрос',400);}
       if(!body||typeof body!=='object'||Array.isArray(body))return error('Некорректный запрос',400);
       const db=env.DB;
+      if(path==='/api/organizer')return await organizerAPI(env,ctx,body,reply,error);
       if(path.startsWith('/api/admin/')){
         if(origin&&origin!==url.origin)return error('Недопустимый источник',403);
         if(!await adminOK(request,env))return error('Неверный секрет организатора',401);
@@ -644,11 +710,11 @@ export default {
         }
         if(action==='reset'){
           if(body.confirm!=='RESET')return error('Подтверждение обязательно',400);
-          if(await isOpen(db))return error('Сначала закрой голосование.',423);
+          if(!['0','ended'].includes(await election(db)))return error('Отмени запланированный старт или закрой голосование.',423);
           const fresh=hex(crypto.getRandomValues(new Uint8Array(16)));
           await db.batch([
-            db.prepare("UPDATE settings SET value=CASE WHEN value='0' THEN '0' ELSE NULL END WHERE key='open'"),
-            db.prepare("DELETE FROM settings WHERE key='tg_admin_action'"),
+            db.prepare("UPDATE settings SET value=CASE WHEN value IN ('0','ended') THEN '0' ELSE NULL END WHERE key='open'"),
+            db.prepare("DELETE FROM settings WHERE key IN ('tg_admin_action','organizer_pending')"),
             db.prepare('DELETE FROM election_used_codes'),
             db.prepare('DELETE FROM election_vote_counts'),
             db.prepare('DELETE FROM used_codes'),
@@ -661,8 +727,8 @@ export default {
         if(action==='state'){
           if(typeof body.open!=='boolean')return error('Некорректный статус',400);
           await db.batch([
-            db.prepare("INSERT INTO settings(key,value) VALUES ('open',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.open?'1':'0'),
-            db.prepare("DELETE FROM settings WHERE key='tg_admin_action'")
+            db.prepare("INSERT INTO settings(key,value) VALUES ('open',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.open?'1':'ended'),
+            db.prepare("DELETE FROM settings WHERE key IN ('tg_admin_action','organizer_pending')")
           ]);
           if(body.open)background(ctx,drainNotifications(env));
           return reply({message:body.open?'Голосование открыто':'Голосование закрыто'});
@@ -681,6 +747,7 @@ export default {
           return reply({codes:list});
         }
         if(action==='results'){
+          await election(db);
           const [rows,issued,participants,state]=await db.batch([
             db.prepare('SELECT category,candidate,votes FROM election_vote_counts WHERE edition=?').bind(EDITION),
             db.prepare('SELECT COUNT(*) AS n FROM codes'),
@@ -688,7 +755,7 @@ export default {
             db.prepare("SELECT value FROM settings WHERE key='open'")
           ]);
           const counts=new Map(rows.results.map(x=>[x.category+':'+x.candidate,x.votes]));
-          return reply({edition:EDITION,open:state.results[0]?.value==='1',issued:issued.results[0].n,participants:participants.results[0].n,categories:CATEGORIES.map((c,i)=>({name:c[0],candidates:c[2].map((name,j)=>({name,votes:counts.get(i+':'+j)||0}))}))});
+          return reply({edition:EDITION,open:state.results[0]?.value==='1',issued:issued.results[0].n,participants:participants.results[0].n,categories:CATEGORIES.map((c,i)=>({name:c[0],candidates:c[2].map((name,j)=>({name,votes:counts.get(i+':'+storedCandidate(i,j))||0}))}))});
         }
         return error('Маршрут не найден',404);
       }
@@ -710,7 +777,7 @@ export default {
       try{
         await db.batch([
           db.prepare("INSERT INTO election_used_codes(edition,code,category) VALUES (?,CASE WHEN (SELECT value FROM settings WHERE key='open')='1' THEN ? ELSE NULL END,?)").bind(EDITION,code,category),
-          db.prepare('INSERT INTO election_vote_counts(edition,category,candidate,votes) VALUES (?,?,?,1) ON CONFLICT(edition,category,candidate) DO UPDATE SET votes=votes+1').bind(EDITION,category,candidate)
+          db.prepare('INSERT INTO election_vote_counts(edition,category,candidate,votes) VALUES (?,?,?,1) ON CONFLICT(edition,category,candidate) DO UPDATE SET votes=votes+1').bind(EDITION,category,storedCandidate(category,candidate))
         ]);
       }catch(e){
         if(!await isOpen(db))return error('Голосование закрыто.',423);

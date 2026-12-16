@@ -1,5 +1,5 @@
-// Имена редактируются здесь. После начала голосования сохраняй порядок номинаций
-// и участников: исправляй написание или добавляй новых участников только в конец.
+// Сохраняй порядок номинаций и действующих участников. Новых добавляй в конец,
+// а номера снятых участников резервируй в retiredCandidateSlots.
 /** @type {Array<[string, string, string[]]>} */
 const CATEGORIES = [
   [
@@ -7,9 +7,8 @@ const CATEGORIES = [
     "Кого из десятиклассников ты видишь с короной?",
     [
       "Константин Курбатов",
-      "Григорий Резник",
+      "Георгий Резник",
       "Максим Лунин",
-      "Александр Ротарь",
       "Даниил Ефимов"
     ]
   ],
@@ -41,7 +40,6 @@ const CATEGORIES = [
       "Максим Лунин и Алиса Коновалова",
       "Вячеслав Гаманов и Ксения Бочкова",
       "Константин Курбатов и Елизавета Долгая",
-      "Владимир Горин и Лиза Коротчик",
       "Егор Сергеев и Агата Майстришина"
     ]
   ],
@@ -57,10 +55,7 @@ const CATEGORIES = [
     "Дуэт года",
     "Кто лучше всех выступает вместе?",
     [
-      "Рома Посалиди и Александр Ротарь",
-      "Максим Лунин и Константин Курбатов",
-      "Константин Бочаров и Максим Васильев",
-      "Даниил Ефимов и Владимир Горин"
+      "Максим Лунин и Константин Курбатов"
     ]
   ],
   [
@@ -75,8 +70,19 @@ const CATEGORIES = [
     ]
   ]
 ];
-// The former fifth pair withdrew. Reserve its storage slot, including for future additions.
-function storedCandidate(i,j){return i===4 && j>=4 ? j+1 : j}
+// Retired storage slots by category, in ascending order. Never reuse these vote IDs.
+const retiredCandidateSlots = {
+  0: [3],
+  4: [3, 4],
+  6: [0, 2, 3],
+};
+function storedCandidate(category,position){
+  for(const slot of retiredCandidateSlots[category]??[]){
+    if(slot>position)break;
+    position++;
+  }
+  return position;
+}
 const ADMIN_HTML = "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Гимназия 43 · Управление</title><style>body{background:#151312;color:#fff4e3;font:16px/1.5 system-ui;max-width:760px;margin:36px auto;padding:0 18px}button,input,textarea{font:inherit;padding:12px;border:1px solid #76503a;border-radius:6px;margin:4px}button{background:#ff985c;color:#21120c;font-weight:700;cursor:pointer}input,textarea{background:#211915;color:white}#token{width:min(90%,420px)}textarea{width:95%;min-height:180px}pre{white-space:pre-wrap;overflow-wrap:anywhere}h1{font-size:28px}</style><h1>Гимназия 43 · Управление голосованием</h1><p>Введите секрет ADMIN_TOKEN из настроек Worker. Он не сохраняется в браузере.</p><input id=\"token\" type=\"password\" placeholder=\"Секрет организатора\" autocomplete=\"off\"><div><button id=\"init\">Настроить базу</button><button id=\"open\">Открыть</button><button id=\"close\">Закрыть</button><button id=\"results\">Результаты</button></div><h2>Telegram-бот</h2><p>После настройки секретов TELEGRAM_TOKEN и TELEGRAM_KEY нажми «Подключить бота». Полученную общую ссылку отправь только в школьные чаты.</p><button id=\"telegram\">Подключить бота / получить ссылку</button><button id=\"reset\" style=\"background:#ae442b;color:white\">Сбросить тестовые данные</button><p>Сброс удаляет ВСЕ коды и голоса. Только до начала настоящего голосования. Сначала закрой голосование.</p><h2>Управление из Telegram</h2><p>Создай личную ссылку и открой её в своём Telegram. Она действует 5 минут и даёт доступ к статистике, результатам, открытию и закрытию голосования. Не передавай её другим.</p><button id=\"tg-admin\">Подключить мою Telegram-панель</button><button id=\"tg-unlink\">Отключить Telegram-панель</button><button id=\"tg-profile\">Обновить меню бота</button><p><a id=\"telegramAdminLink\" hidden target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#ffcb98\">Открыть личную ссылку в Telegram</a></p><h2>Коды</h2><input id=\"n\" type=\"number\" min=\"1\" max=\"220\" value=\"2\"><button id=\"generate\">Создать коды</button><p>Сохраните выданные коды сразу. Они не показываются повторно. Раздавайте их случайно, без списка имён.</p><textarea id=\"codes\" readonly placeholder=\"Здесь появятся коды\"></textarea><button id=\"save\">Скачать TXT</button><pre id=\"out\" role=\"status\"></pre><script>\nconst $=s=>document.getElementById(s);\nlet busy=false;\nasync function call(action,body={}){if(busy)return;busy=true;$('telegramAdminLink').hidden=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);$('out').textContent='Запрос…';try{const r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('token').value},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||'Ошибка');if(d.link){$('telegramAdminLink').href=d.link;$('telegramAdminLink').hidden=false;}if(d.codes){$('codes').value=d.codes.join('\\n');$('out').textContent='Создано кодов: '+d.codes.length;}else if(d.categories){$('out').textContent='Голосование: '+(d.open?'открыто':'закрыто')+'\\nВыдано кодов: '+d.issued+'\\nПроголосовало хотя бы раз: '+d.participants+'\\n\\n'+d.categories.map(c=>c.name+'\\n'+c.candidates.map(x=>x.name+': '+x.votes).join('\\n')).join('\\n\\n');}else{$('out').textContent=d.message||'Готово';}}catch(e){$('out').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}\n$('telegram').onclick=()=>call('telegram');$('tg-admin').onclick=()=>call('telegram-admin');$('tg-unlink').onclick=()=>call('telegram-admin-revoke');$('tg-profile').onclick=()=>call('telegram-profile');$('reset').onclick=()=>{if(prompt('Будут безвозвратно удалены ВСЕ коды и голоса, включая настоящие. Если это только тест, введи RESET:')==='RESET')call('reset',{confirm:'RESET'});};$('init').onclick=()=>call('init');$('open').onclick=()=>call('state',{open:true});$('close').onclick=()=>call('state',{open:false});$('results').onclick=()=>call('results');$('generate').onclick=()=>{if($('codes').value&&!confirm('Предыдущие коды сохранены?'))return;call('codes',{count:Number($('n').value)});};$('save').onclick=()=>{if(!$('codes').value)return;const u=URL.createObjectURL(new Blob([$('codes').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='gym43-private-codes.txt';a.click();URL.revokeObjectURL(u);};</script></html>";
 
 const EDITION = 'dec25-live-v1';
